@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECBA Test 4.2</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#1a2230; --muted:#5b6678; --line:#d9e0ea;
+  --brand:#1d4f91; --brand-ink:#ffffff; --brand-soft:#e4edf8;
+  --ok:#17703f; --ok-soft:#e1f4e8; --bad:#a82f26; --bad-soft:#fbe6e3; --skip:#7a5a00; --skip-soft:#fbf0d2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151d; --surface:#1a212c; --ink:#e8edf4; --muted:#9aa6b8; --line:#2c3646;
+    --brand:#7fb0ee; --brand-ink:#0d1a2b; --brand-soft:#203248;
+    --ok:#6fd49a; --ok-soft:#173526; --bad:#ff9a90; --bad-soft:#3d1f1c; --skip:#f0cf72; --skip-soft:#38300f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:28px 16px;text-align:center}
+header.top h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;letter-spacing:.2px}
+header.top p{margin:6px 0 0;opacity:.85;font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px}
+.hidden{display:none!important}
+label.field{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--bad);margin:8px 0 0;min-height:1.4em;font-size:.92rem}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:hover{filter:brightness(1.08)}
+.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-top:20px}
+.who strong{color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px;border-left-width:6px}
+.q h2{margin:0 0 4px;font-size:.95rem;color:var(--muted);font-weight:600;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.q .text{margin:0 0 14px;font-size:1.05rem;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--brand)}
+.opt input{margin-top:5px;accent-color:var(--brand)}
+.opt .k{font-weight:700;min-width:1.3em}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:var(--line)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt .tag{margin-left:auto;font-size:.85rem;font-weight:700;white-space:nowrap;padding-left:8px}
+.opt.correct .tag{color:var(--ok)} .opt.wrong .tag{color:var(--bad)}
+.q.r-ok{border-left-color:var(--ok)} .q.r-bad{border-left-color:var(--bad)} .q.r-skip{border-left-color:var(--skip)}
+.badge{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.r-ok .badge{background:var(--ok-soft);color:var(--ok)}
+.r-bad .badge{background:var(--bad-soft);color:var(--bad)}
+.r-skip .badge{background:var(--skip-soft);color:var(--skip)}
+.explain{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.explain .ans{margin:0 0 8px;font-weight:700}
+.explain p{margin:0 0 8px}
+.explain ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.explain li{margin-bottom:6px}
+.domain{font-size:.85rem;color:var(--muted);margin-top:8px}
+.result{border-width:2px;border-color:var(--brand)}
+.result h2{margin:0 0 12px;font-size:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px}
+.dock .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dock .prog{color:var(--muted);font-size:.95rem}
+.note{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="examTitle">ECBA Test 4.2</h1>
+  <p id="examSub"></p>
+</header>
+
+<main class="wrap">
+  <section id="start" class="card">
+    <label class="field" for="name">Nhập họ và tên của bạn để bắt đầu làm bài</label>
+    <input id="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" maxlength="80">
+    <p class="err" id="nameErr" role="alert"></p>
+    <button id="startBtn" type="button">Bắt đầu làm bài</button>
+    <p class="note">Bài gồm <span id="total1"></span> câu trắc nghiệm. Bạn có thể nộp bài bất cứ lúc nào; câu chưa trả lời sẽ tính là sai.</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="who"><span>Thí sinh: <strong id="who"></strong></span><span id="whoNote"></span></div>
+    <div id="result" class="card result hidden" tabindex="-1"></div>
+    <form id="form" onsubmit="return false"><div id="list"></div></form>
+  </section>
+</main>
+
+<div class="dock hidden" id="dock">
+  <div class="in">
+    <span class="prog" id="prog"></span>
+    <button id="submitBtn" type="button">Nộp bài</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Samantha, a business analyst, is working on a project for an ecommerce startup. The company is considering outsourcing some of its operations to external providers. Samantha needs to ensure the successful management of these services. Which perspective should Samantha primarily focus on while analyzing potential value and recommending a solution?", "opts": ["Business Architecture Perspective", "Business Intelligence Perspective", "Business Process Management Perspective", "Agile Perspective"], "key": "C", "expl": "Samantha should primarily focus on the Business Process Management Perspective. When a company is considering outsourcing, it is crucial to understand, analyze, and manage the business processes that will be affected. This perspective provides a structured approach to identify, measure, improve, and control the processes involved in the operations to be outsourced. It helps in ensuring that the outsourced services align with the company's strategic goals and objectives, and provide the expected value.Option 1: The Agile Perspective is important in project management and software development, especially in situations that require flexibility and quick responses to change. However, it may not be the primary focus when considering outsourcing business operations.Option 2: The Business Intelligence Perspective is crucial for making informed business decisions based on data analysis. Although it can contribute to the decisionmaking process of outsourcing, it is not the primary focus in this scenario.Option 3: The Business Architecture Perspective is important for understanding the organization's strategic objectives, structure, processes, and resources. However, it does not primarily focus on managing outsourced services.", "dom": "Business Analysis and the BA Professional"}, {"q": "According to BABOK® v3, what is the purpose of Confirm Elicitation Results?", "opts": ["To gather information during an elicitation session", "To check the accuracy and consistency of elicited information", "To resolve conflicts and ambiguity in the elicitation results", "To collaborate with stakeholders in the elicitation process"], "key": "B", "expl": "The purpose of Confirm Elicitation Results is to check the information gathered during an elicitation session for accuracy and consistency with other information. It involves reviewing the elicited information to identify any problems, errors, omissions, conflicts, and ambiguity. By confirming the results, the business analyst ensures that the information is accurate and consistent.BABOK v3 Chapter 4.3", "dom": "Understanding Business Analysis"}, {"q": "Your team is discussing the nonfunctional requirements for a new software system. Which of the following would be considered a nonfunctional requirement?", "opts": ["The system must be able to process 10,000 transactions per second.", "The system must be able to generate monthly sales reports.", "The system must be able to handle customer orders.", "The system must integrate with the company's existing inventory management software."], "key": "A", "expl": "Nonfunctional requirements refer to the performance and usability of a system, rather than specific tasks it must perform. These can include requirements related to system performance, security, usability, compliance, and more. In this case, the requirement that the system must be able to process 10,000 transactions per second is a nonfunctional requirement, as it pertains to the system's performance.Option 2: Handling customer orders is a functional requirement, as it is a specific task that the system must be able to perform.Option 3: Generating monthly sales reports is a functional requirement, as it is a specific task that the system must be able to perform.Option 4: Integrating with the company's existing inventory management software is a functional requirement, as it is a specific task that the system must be able to perform.", "dom": "Requirements Analysis and Design Definition"}, {"q": "Your company is integrating a new CRM system and you are assigned to analyze the interactions between the existing ERP system and the new CRM. Which technique would be most appropriate to use?", "opts": ["Data Mining", "Brainstorming", "Interface Analysis", "Process Modelling"], "key": "C", "expl": "Interface Analysis is the correct answer. This technique is used to understand the interaction, and characteristics of that interaction, between two entities, such as two systems, two organizations, or two people or roles. In this scenario, you are trying to understand the interaction between the existing ERP system and the new CRM system, making Interface Analysis the most appropriate technique to use.Option 1: Brainstorming is not the most appropriate technique in this scenario. Brainstorming is a technique used to generate creative ideas and solve problems. It does not specifically address understanding the interaction between two systems.Option 2: Data Mining is not the most appropriate technique in this scenario. Data Mining is the process of discovering patterns in large data sets. It does not specifically address understanding the interaction between two systems.Option 3: Process Modelling is not the most appropriate technique in this scenario. Process Modelling is a technique used to represent the business processes in a graphical form. It does not specifically address understanding the interaction between two systems.", "dom": "Techniques"}, {"q": "As a business analyst, you want to discuss a particular topic with a group of stakeholders. Which communication platform would facilitate immediate discussions?", "opts": ["Email or other nonverbal methods", "Individual collaboration", "Group collaboration", "Informal documentation"], "key": "C", "expl": "According to BABOK® v3, group collaboration is a communication platform that allows immediate discussion about the information and related issues with a group of relevant stakeholders. It facilitates interactive communication and enables stakeholders to engage in discussions and provide feedback in a group setting.BABOK v3 Chapter 4.4.4", "dom": "Implementing Business Analysis"}, {"q": "Which requirements are less subject to revision during a change?", "opts": ["Requirements that reference specific applications or departments", "Requirements that are not intended for reuse", "Requirements that are associated with a specific solution", "Requirements that are represented in a general manner"], "key": "D", "expl": "BABOK® v3 states that requirements represented in a general manner, without direct ties to a particular tool or organizational structure, tend to be more reusable and less subject to revision during a change. On the other hand, as requirements are expressed in more detail, they become more tightly associated with a specific solution or solution option, and specific references to applications or departments limit the reuse of requirements and designs across an organization.BABOK v3 Chapter 5.2.4", "dom": "Requirements Life Cycle Management"}, {"q": "ABC Corporation is developing a new customer relationship management (CRM) system. As a business analyst, you are working with stakeholders to define the requirements for the new system. You decide to use Metrics and Key Performance Indicators (KPIs). What would be the primary reason for this?", "opts": ["To expose conflicting needs and expectations of stakeholders.", "To confirm the financial benefits associated with the new CRM system requirements.", "To select appropriate performance measures for the CRM system, its components, or requirements.", "To identify any assumptions made during the requirement gathering process."], "key": "C", "expl": "Metrics and Key Performance Indicators (KPIs) are used primarily to measure the performance of a solution, solution components, or requirements. In this case, as a business analyst, you would use them to select appropriate performance measures for the CRM system, its components, or requirements. This helps in understanding how well the solution is meeting the business needs and provides a basis for making decisions about enhancements or changes.Option 1: While metrics and KPIs can provide some insight into the financial benefits of a solution, this is not their primary purpose. Financial benefits are typically assessed through other means such as costbenefit analysis or return on investment (ROI) calculations.Option 3: Metrics and KPIs are not typically used to identify assumptions made during the requirement gathering process. Assumptions are usually identified through other methods such as stakeholder interviews, workshops, or document analysis.Option 4: While metrics and KPIs can help identify areas where stakeholder needs and expectations may not be met, they are not primarily used to expose conflicting needs and expectations. Conflicting needs and expectations are usually identified through other methods such as stakeholder interviews, workshops, or conflict resolution techniques.", "dom": "Requirements Analysis and Design Definition"}, {"q": "According to BABOK® v3, which one of the following is NOT a characteristic of quality requirements and designs?", "opts": ["Feasible", "Dependent", "Atomic", "Consistent"], "key": "B", "expl": "BABOK® v3 mentions several key characteristics of quality requirements and designs, including that they should be atomic (selfcontained), consistent (aligned with the needs of the stakeholders and not conflicting), and feasible (reasonable and possible within agreedupon risk, schedule, and budget). Option C, dependent, is not listed as a characteristic of quality requirements and designs.BABOK v3 Chapter 7.2.4", "dom": "Understanding Business Analysis"}, {"q": "In a training session, you're discussing techniques to identify improvement opportunities. Which technique is NOT typically used for this purpose?", "opts": ["Stakeholder Analysis", "Risk Assessment", "Decision Analysis", "Item Tracking"], "key": "D", "expl": "Item Tracking is mainly used to monitor and manage issues, defects, or action items, not to identify improvement opportunities. In contrast, Stakeholder Analysis, Risk Assessment, and Decision Analysis help in evaluating business needs, identifying risks, and making informed choices, which are essential for identifying improvement opportunities (BABOK Chapter 10: Techniques).", "dom": "Understanding Business Analysis"}, {"q": "Creating a stakeholder list, map, or personas serves various primary purposes in business analysis. Can you determine a purpose that's not usually primary?", "opts": ["Identifying the key stakeholders who will be affected by a proposed solution", "Communicating and interacting effectively with stakeholders", "Understanding the roles, interests, and influences of stakeholders", "Ensuring all stakeholders agree with the proposed solution"], "key": "D", "expl": "Creating a stakeholder list, map, or personas helps in identifying key stakeholders, understanding their roles, interests, influences, and in planning how to communicate and interact effectively with them. However, it does not guarantee that all stakeholders will agree with the proposed solution. The purpose of this technique is to gain a deeper understanding of stakeholders, not to ensure agreement.BABOK v3 Chapter 10.43", "dom": "Stakeholder"}, {"q": "As a business analyst, you are in the process of defining roles and permissions for a new system to be implemented in your organization. Which of the following would NOT typically be defined in this Roles and Permissions Matrix?", "opts": ["Roles and responsibilities within the system", "The authority to execute certain tasks within the system", "Access privileges to specific modules of the system", "Personal salary details of the employees"], "key": "D", "expl": "A Roles and Permissions Matrix is a document that describes each role and the access rights associated with it in a system. It includes details about who can perform certain operations and who has access to specific parts of the system. However, it does not typically include personal salary details of the employees. Such information is usually confidential and maintained separately by the HR department.Option 1: The authority to execute certain tasks within the system is typically defined in a Roles and Permissions Matrix. This helps in maintaining system security and integrity.Option 2: Access privileges to specific modules of the system are also typically defined in a Roles and Permissions Matrix. This helps in controlling access to system resources.Option 3: Roles and responsibilities within the system are a key part of the Roles and Permissions Matrix. This helps in clearly defining what each role can do within the system.", "dom": "Requirements Analysis and Design Definition"}, {"q": "What does the term \"Time Sensitivity\" refer to in the context of prioritizing requirements?", "opts": ["The total time taken to implement the requirement.", "The time taken to test the requirement after implementation.", "The timeframe within which a requirement retains its value.", "The requirement's dependency on other timebound tasks."], "key": "C", "expl": "In the context of prioritizing requirements, \"Time Sensitivity\" refers to the 'best before' date of the requirement, after which the implementation of the requirement loses significant value. For instance, seasonal functionality that only has value at a specific time of year or a requirement that gives a competitive advantage if delivered before competitors.BABOK v3 Chapter 5.3.4", "dom": "Requirements Life Cycle Management"}, {"q": "Your company is considering implementing a new CRM system to improve customer relationships. As a business analyst, you are tasked to analyze the potential value of this change. Which of the following best describes the concept of 'Value' in this context?", "opts": ["The act of transforming the current system in response to a need.", "A specific way of satisfying one or more needs in a context, such as improving customer relationships.", "The worth, importance, or usefulness of the CRM system to a stakeholder within a context.", "A group or individual with a relationship to the change, the need, or the solution."], "key": "C", "expl": "In the context of business analysis, 'Value' is defined as the worth, importance, or usefulness of something to a stakeholder within a context. In this scenario, the 'Value' would be the potential benefits and usefulness that the new CRM system could bring to the stakeholders, which may include improved customer relationships, increased sales, and more efficient customer service.Option 2: This option describes the act of change or transformation, which is not the same as the concept of 'Value'.Option 3: This option describes a way of satisfying a need, which is a part of the process of creating value but does not fully encapsulate the concept of 'Value'.Option 4: This option describes a stakeholder, who is a recipient or beneficiary of value but not the concept of 'Value' itself.", "dom": "Requirements Analysis and Design Definition"}, {"q": "You are a business analyst for a software development project. The project team decides to allocate resources based on initial elicitation results without confirming them. What is the most likely risk of this approach?", "opts": ["Stakeholder expectations may not be met.", "The project may attract more stakeholders.", "The project may exceed its budget.", "The project may not be completed on time."], "key": "A", "expl": "Allocating resources based on initial elicitation results without confirming them can lead to misalignment between the project outputs and stakeholder expectations. This is because the initial elicitation results may not fully represent the stakeholders' needs and requirements. Therefore, it is crucial to confirm these results before allocating resources to ensure that the project outputs will meet stakeholder expectations.Option 1: While the project may not be completed on time due to various reasons, it is not directly related to the allocation of resources based on initial elicitation results without confirming them.Option 2: Although the project may exceed its budget due to improper resource allocation, this is not the most likely risk of the approach in question.Option 4: The project attracting more stakeholders is not a risk but rather a potential benefit. However, it is not directly related to the allocation of resources based on initial elicitation results without confirming them.", "dom": "Business Analysis Planning and Monitoring"}, {"q": "A business analyst is working on a project to develop a new software system. The analyst has gathered a number of requirements from various stakeholders. The analyst is now in the process of ranking these requirements based on their potential value. Which of the following characteristics is the analyst most likely emphasizing while ranking the requirements?", "opts": ["The priority of each requirement", "The testability of each requirement", "The atomicity of each requirement", "The feasibility of implementing each requirement"], "key": "A", "expl": "When a business analyst is ranking requirements based on their potential value, they are placing emphasis on the priority of each requirement. Prioritizing requirements involves determining their relative importance. This can be based on their potential value, their impact on the business, their urgency, and other factors. A wellprioritized requirement helps in making informed decisions about what to work on first and what can be deferred or even ignored.Option 1: Feasibility of implementing a requirement is important, but it is not the main factor considered when ranking requirements based on their potential value. While feasibility can impact the priority of a requirement, it is not the sole determinant.Option 2: Atomicity refers to a requirement being indivisible and irreducible. While atomic requirements are desirable for clarity and understanding, atomicity does not directly relate to the potential value or priority of a requirement.Option 3: Testability of a requirement is crucial in the later stages of the project, but it is not the main factor considered when ranking requirements based on their potential value. While testability can impact the priority of a requirement, it does not determine its potential value.", "dom": "Requirements Analysis and Design Definition"}];
+const LETTERS = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+let submitted = false;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+$("total1").textContent = QUESTIONS.length;
+$("examSub").textContent = QUESTIONS.length + " câu hỏi trắc nghiệm";
+
+/* ---------- Bắt đầu ---------- */
+function start(){
+  const name = $("name").value.trim();
+  if (!name){ $("nameErr").textContent = "Vui lòng nhập họ và tên trước khi làm bài."; $("name").focus(); return; }
+  $("nameErr").textContent = "";
+  $("who").textContent = name;
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
+  build();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+$("startBtn").addEventListener("click", start);
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+
+/* ---------- Dựng câu hỏi ---------- */
+function build(){
+  const list = $("list");
+  list.textContent = "";
+  QUESTIONS.forEach((q, i) => {
+    const box = el("article", "q"); box.id = "q" + i;
+    const h = el("h2"); h.append(el("span", null, "Câu " + (i+1) + "/" + QUESTIONS.length));
+    box.append(h, el("p", "text", q.q));
+    const opts = el("div", "opts");
+    opts.setAttribute("role", "radiogroup");
+    q.opts.forEach((t, k) => {
+      const lab = el("label", "opt");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "q" + i; inp.value = LETTERS[k];
+      inp.addEventListener("change", updateProgress);
+      lab.append(inp, el("span", "k", LETTERS[k] + "."), el("span", null, t));
+      opts.append(lab);
+    });
+    box.append(opts);
+    list.append(box);
+  });
+}
+
+function answerOf(i){
+  const c = document.querySelector('input[name="q' + i + '"]:checked');
+  return c ? c.value : null;
+}
+function updateProgress(){
+  if (submitted) return;
+  let n = 0;
+  QUESTIONS.forEach((_, i) => { if (answerOf(i)) n++; });
+  $("prog").textContent = "Đã trả lời " + n + "/" + QUESTIONS.length;
+}
+
+/* ---------- Giải thích: tách phần chính và phần "Option N:" ---------- */
+function splitExplain(txt){
+  const parts = txt.split(/\s*Option \d+:\s*/);
+  return { main: parts[0].trim(), extra: parts.slice(1).map(s => s.trim()).filter(Boolean) };
+}
+
+/* ---------- Nộp bài ---------- */
+function submit(){
+  if (submitted) return;
+  submitted = true;
+  let right = 0, wrong = 0, skipped = 0;
+
+  QUESTIONS.forEach((q, i) => {
+    const box = $("q" + i);
+    const picked = answerOf(i);
+    const keyIdx = LETTERS.indexOf(q.key);
+    box.classList.add("locked");
+
+    let state;
+    if (!picked){ state = "skip"; skipped++; }
+    else if (picked === q.key){ state = "ok"; right++; }
+    else { state = "bad"; wrong++; }
+    box.classList.add("r-" + state);
+
+    box.querySelector("h2").append(el("span", "badge",
+      state === "ok" ? "✓ Đúng" : state === "bad" ? "✗ Sai" : "Chưa trả lời"));
+
+    box.querySelectorAll(".opt").forEach((lab, k) => {
+      const inp = lab.querySelector("input");
+      inp.disabled = true;
+      if (k === keyIdx){ lab.classList.add("correct"); lab.append(el("span", "tag", "✓ Đáp án đúng")); }
+      else if (LETTERS[k] === picked){ lab.classList.add("wrong"); lab.append(el("span", "tag", "✗ Bạn chọn")); }
+    });
+
+    const ex = el("div", "explain");
+    ex.append(el("p", "ans", "Đáp án đúng: " + q.key + ". " + q.opts[keyIdx]));
+    const s = splitExplain(q.expl);
+    if (s.main) ex.append(el("p", null, s.main));
+    if (s.extra.length){
+      const ul = el("ul");
+      s.extra.forEach(t => ul.append(el("li", null, t)));
+      ex.append(ul);
+    }
+    if (q.dom) ex.append(el("div", "domain", "Lĩnh vực: " + q.dom));
+    box.append(ex);
+  });
+
+  const total = QUESTIONS.length;
+  const pct = right / total * 100;
+  const pctTxt = (Math.round(pct * 10) / 10).toString().replace(".", ",") + "%";
+  const res = $("result");
+  res.textContent = "";
+  res.append(el("h2", null, "Kết quả của " + $("who").textContent));
+  const stats = el("div", "stats");
+  [[right + "/" + total, "Số câu đúng"], [pctTxt, "Tỷ lệ câu đúng"], [String(wrong), "Câu sai"], [String(skipped), "Chưa trả lời"]]
+    .forEach(([b, s]) => { const d = el("div", "stat"); d.append(el("b", null, b), el("span", null, s)); stats.append(d); });
+  const bar = el("div", "bar"); const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
+  res.append(stats, bar);
+  const again = el("button", "ghost", "Làm lại bài thi"); again.type = "button"; again.style.marginTop = "16px";
+  again.addEventListener("click", () => location.reload());
+  res.append(again);
+  res.classList.remove("hidden");
+
+  $("whoNote").textContent = "Đã nộp bài";
+  $("prog").textContent = "Đúng " + right + "/" + total + " (" + pctTxt + ")";
+  $("submitBtn").textContent = "Lên đầu trang";
+  $("submitBtn").onclick = () => window.scrollTo(0,0);
+  window.scrollTo(0,0);
+  res.focus({preventScroll:true});
+}
+$("submitBtn").addEventListener("click", submit);
+</script>
+</body>
+</html>
