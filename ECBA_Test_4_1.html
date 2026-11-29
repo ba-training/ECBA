@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECBA Test 4.1</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#1a2230; --muted:#5b6678; --line:#d9e0ea;
+  --brand:#1d4f91; --brand-ink:#ffffff; --brand-soft:#e4edf8;
+  --ok:#17703f; --ok-soft:#e1f4e8; --bad:#a82f26; --bad-soft:#fbe6e3; --skip:#7a5a00; --skip-soft:#fbf0d2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151d; --surface:#1a212c; --ink:#e8edf4; --muted:#9aa6b8; --line:#2c3646;
+    --brand:#7fb0ee; --brand-ink:#0d1a2b; --brand-soft:#203248;
+    --ok:#6fd49a; --ok-soft:#173526; --bad:#ff9a90; --bad-soft:#3d1f1c; --skip:#f0cf72; --skip-soft:#38300f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:28px 16px;text-align:center}
+header.top h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;letter-spacing:.2px}
+header.top p{margin:6px 0 0;opacity:.85;font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px}
+.hidden{display:none!important}
+label.field{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--bad);margin:8px 0 0;min-height:1.4em;font-size:.92rem}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:hover{filter:brightness(1.08)}
+.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-top:20px}
+.who strong{color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px;border-left-width:6px}
+.q h2{margin:0 0 4px;font-size:.95rem;color:var(--muted);font-weight:600;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.q .text{margin:0 0 14px;font-size:1.05rem;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--brand)}
+.opt input{margin-top:5px;accent-color:var(--brand)}
+.opt .k{font-weight:700;min-width:1.3em}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:var(--line)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt .tag{margin-left:auto;font-size:.85rem;font-weight:700;white-space:nowrap;padding-left:8px}
+.opt.correct .tag{color:var(--ok)} .opt.wrong .tag{color:var(--bad)}
+.q.r-ok{border-left-color:var(--ok)} .q.r-bad{border-left-color:var(--bad)} .q.r-skip{border-left-color:var(--skip)}
+.badge{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.r-ok .badge{background:var(--ok-soft);color:var(--ok)}
+.r-bad .badge{background:var(--bad-soft);color:var(--bad)}
+.r-skip .badge{background:var(--skip-soft);color:var(--skip)}
+.explain{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.explain .ans{margin:0 0 8px;font-weight:700}
+.explain p{margin:0 0 8px}
+.explain ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.explain li{margin-bottom:6px}
+.domain{font-size:.85rem;color:var(--muted);margin-top:8px}
+.result{border-width:2px;border-color:var(--brand)}
+.result h2{margin:0 0 12px;font-size:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px}
+.dock .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dock .prog{color:var(--muted);font-size:.95rem}
+.note{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="examTitle">ECBA Test 4.1</h1>
+  <p id="examSub"></p>
+</header>
+
+<main class="wrap">
+  <section id="start" class="card">
+    <label class="field" for="name">Nhập họ và tên của bạn để bắt đầu làm bài</label>
+    <input id="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" maxlength="80">
+    <p class="err" id="nameErr" role="alert"></p>
+    <button id="startBtn" type="button">Bắt đầu làm bài</button>
+    <p class="note">Bài gồm <span id="total1"></span> câu trắc nghiệm. Bạn có thể nộp bài bất cứ lúc nào; câu chưa trả lời sẽ tính là sai.</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="who"><span>Thí sinh: <strong id="who"></strong></span><span id="whoNote"></span></div>
+    <div id="result" class="card result hidden" tabindex="-1"></div>
+    <form id="form" onsubmit="return false"><div id="list"></div></form>
+  </section>
+</main>
+
+<div class="dock hidden" id="dock">
+  <div class="in">
+    <span class="prog" id="prog"></span>
+    <button id="submitBtn" type="button">Nộp bài</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Mike is a business analyst in a financial institution that is currently transitioning to an agile development approach. He is tasked with integrating the principles of agile into the business analysis processes. As part of his task, Mike needs to identify the potential value of various solutions. Which perspective would be most relevant for Mike to consider in this context?", "opts": ["Information Technology Perspective", "Business Architecture Perspective", "Business Intelligence Perspective", "Agile Perspective"], "key": "D", "expl": "The correct answer is Agile Perspective. Since the company is transitioning to an agile approach, it is important for Mike to consider the Agile Perspective. This perspective focuses on the use of agile methodologies in business analysis. It emphasizes the need for iterative development, collaboration, and flexibility, which are all key principles of agile. This perspective will be useful for Mike as he seeks to integrate agile principles into the business analysis processes and evaluate the potential value of solutions in an agile context.Option 1: The Business Intelligence Perspective is not the most relevant in this context. While it is important in understanding and analyzing the business environment, it does not specifically focus on the principles of agile, which is the main task assigned to Mike.Option 2: The Information Technology Perspective, while important in understanding the technical aspects of solutions, does not specifically focus on the principles of agile. Therefore, it is not the most relevant perspective for Mike in this context.Option 3: The Business Architecture Perspective is important in understanding the organizational structure and strategy. However, it does not specifically focus on the principles of agile, making it less relevant for Mike in this context.", "dom": "Business Analysis Planning and Monitoring"}, {"q": "What is the role of the \"Implementation Subject Matter Expert\" in Trace Requirements?", "opts": ["They have to approve various relationships", "They ensure that the solution being developed meets the business need and brings awareness of dependencies between solution components during implementation", "They trace test cases to requirements", "They are affected by how and when requirements are implemented"], "key": "B", "expl": "The role of the \"Implementation Subject Matter Expert\" in Trace Requirements is to ensure that the solution being developed meets the business need and brings awareness of dependencies between solution components during implementation (Section 5.1.7). The other options do not correctly describe the role of the \"Implementation Subject Matter Expert\" in this context.BABOK v3 Chapter 5.1.7", "dom": "Requirements Life Cycle Management"}, {"q": "You are a Business Analyst working on a project using the Agile methodology. You are aware that the application of Knowledge Areas can vary in the context of different perspectives. Which of the following statements best describes this situation?", "opts": ["Different perspectives might emphasize certain tasks over others within a knowledge area.", "The Agile perspective does not require any knowledge areas to be applied.", "All knowledge areas are applied uniformly across all perspectives.", "The importance of a knowledge area is irrelevant to the perspective being used."], "key": "A", "expl": "In the context of different perspectives, the emphasis on certain tasks within a knowledge area can vary. This is particularly true in Agile environments, where the focus is on delivering value quickly and responding to change. Therefore, tasks such as requirements elicitation and solution evaluation might be emphasized more than others.Option 1: This statement is incorrect. The application of knowledge areas is not uniform across all perspectives. Different perspectives might require different emphasis on certain tasks within a knowledge area.Option 2: This statement is incorrect. Even in Agile perspectives, knowledge areas are applied. However, the emphasis on certain tasks might be different.Option 4: This statement is incorrect. The importance of a knowledge area can indeed vary depending on the perspective being used. Some perspectives might require a deeper focus on certain knowledge areas due to their unique requirements.", "dom": "Business analysis key concepts"}, {"q": "What does 'Dependencies' refer to in the context of prioritizing requirements?", "opts": ["The dependency on external factors such as weather, market conditions, or public sentiment.", "The relationship between requirements, where one requirement cannot be fulfilled unless another one is fulfilled.", "The financial dependency on stakeholders to implement requirements.", "The dependency on the business analyst for prioritizing requirements."], "key": "B", "expl": "Dependencies' refer to relationships between requirements where one requirement cannot be fulfilled unless the other requirement is fulfilled. This could potentially lead to efficiencies if related requirements are implemented at the same time. Understanding these dependencies is key in requirement prioritization to ensure a smooth implementation process.BABOK v3 Chapter 5.3.4", "dom": "Stakeholder"}, {"q": "During a project meeting, the business analysis team is discussing a complex business process that needs to be optimized. They decide to use a tool to visually represent and explore the process and potential improvements. What is the primary benefit they hope to achieve with this tool?", "opts": ["It facilitates creative problemsolving and idea generation.", "It offers a statistical analysis of business performance.", "It provides a linear, stepbystep structure of the process.", "It quantifies the impact of a business decision."], "key": "C", "expl": "The business analysis team is trying to understand a complex business process and look for potential improvements. Using a tool to visually represent the process would provide a linear, stepbystep structure of the process. This would help the team to better understand the process, identify bottlenecks or inefficiencies, and explore potential improvements.Option 1: While a tool might provide some insights into business performance, this is not the primary reason the team would use a tool to visually represent a business process.Option 3: Quantifying the impact of a business decision is important, but it's not the primary reason for using a tool to visually represent a business process.Option 4: While visual tools can facilitate creative problemsolving and idea generation, the primary reason for using a tool in this scenario is to understand and optimize a complex business process.", "dom": "Techniques"}, {"q": "You are a business analyst working on a new software development project. The project manager asks you to verify the requirements before the design phase. According to BABOK v3, which of the following would you consider as an input for the verification process?", "opts": ["Stakeholder feedback", "Business strategy", "Organizational performance standards for business analysis", "Requirements (specified and modelled)"], "key": "D", "expl": "According to the BABOK v3, during the verification process, the requirements (both specified and modelled) are considered as inputs. This is because the verification process involves checking the requirements for completeness, correctness, and compliance with organizational standards. Without the requirements, the verification process cannot be carried out.Option 1: Stakeholder feedback, while valuable in many aspects of business analysis, is not typically considered an input for the verification process. It could, however, be used to validate the requirements.Option 2: The business strategy is not an input for the verification process. The business strategy can influence the requirements but it is not directly involved in the verification of requirements.Option 3: Organizational performance standards for business analysis are not an input for the verification process. These standards could influence how the verification process is conducted, but they are not a direct input to the process.", "dom": "Requirements Life Cycle Management"}, {"q": "When considering the use of Collaborative Games in business analysis, what isn't usually counted as an advantage?", "opts": ["Enhancing creativity", "Automating decisionmaking processes", "Encouraging active stakeholder participation", "Fostering better team collaboration"], "key": "B", "expl": "Collaborative Games in business analysis are interactive activities that foster creativity, collaboration, and active stakeholder participation. They are designed to facilitate conversation, discussion, and shared understanding. They do not, however, automate decisionmaking processes, as these are typically facilitated by AI or machine learning technologies, not humanled activities.BABOK v3 Chapter 10.10", "dom": "Implementing Business Analysis"}, {"q": "Which of the following model categories represents the 'why' of a change in business analysis?", "opts": ["People and Roles", "Rationale", "Activity Flow", "Data and Information"], "key": "B", "expl": "The correct answer is B, 'Rationale'. The 'Rationale' category of models in business analysis represents the 'why' of a change, providing insight into the reasoning or justification behind proposed changes.Option A, 'People and Roles', is incorrect because these models represent organizations, roles, and their relationships within an enterprise, not the reasoning behind changes.Option C, 'Activity Flow', represents sequences of actions or events, not the reasons behind them.Option D, 'Data and Information', focuses on representing the characteristics and the exchange of information within an enterprise or a solution, not the 'why' of a change.BABOK v3 Chapter 7.1.4", "dom": "Change"}, {"q": "How are requirements and designs related to the iterative process of business analysis?", "opts": ["Designs are created first, and then requirements are derived from them.", "Requirements and designs are independent of each other and don't affect the analysis process.", "Requirements and designs influence each other in an iterative and recursive manner.", "Requirements and designs are developed simultaneously without any sequential relationship."], "key": "C", "expl": "BABOK® v3 states that a requirement may be used to define a design, and that design may then be used to elicit additional requirements, leading to more detailed designs. This iterative and recursive process indicates that requirements and designs influence each other.Option C accurately reflects this relationship.Option A is incorrect because BABOK® v3 does not state that designs are created first.Option B is incorrect because BABOK® v3 describes a sequential relationship between requirements and designs.Option D is incorrect because BABOK® v3 clearly indicates that requirements and designs affect and influence each other in the business analysis process.BABOK v3 Chapter 2.5", "dom": "BA Key Concepts"}, {"q": "During the development of a new software application, the project team has encountered a problem with understanding the exact requirements and design specifications. Who is primarily responsible for ensuring these are communicated clearly to all key stakeholders?", "opts": ["The Business Analyst", "The Tester", "The Project Manager", "The Sponsor"], "key": "A", "expl": "BABOK® v3 states that a requirement may be used to define a design, and that design may then be used to elicit additional requirements, leading to more detailed designs. This iterative and recursive process indicates that requirements and designs influence each other.Option C accurately reflects this relationship.Option A is incorrect because BABOK® v3 does not state that designs are created first.Option B is incorrect because BABOK® v3 describes a sequential relationship between requirements and designs.Option D is incorrect because BABOK® v3 clearly indicates that requirements and designs affect and influence each other in the business analysis process.BABOK v3 Chapter 2.5", "dom": "Requirements Analysis and Design Definition"}, {"q": "Mike, a BA, plans an elicitation event. Who needs to give the final approval for it to proceed?", "opts": ["Domain Subject Matter Expert", "Stakeholder", "Sponsor", "Business Analyst"], "key": "C", "expl": "In the context of the 'Prepare for Elicitation' process, a business analyst (Option A), a stakeholder (Option B), or a domain subject matter expert (Option D. do not have the authority to approve or deny a planned elicitation event. This responsibility falls on the sponsor (Option C), who can authorize and require the participation of specific stakeholders.BABOK v3 Chapter 4.1.7", "dom": "Implementing Business Analysis"}, {"q": "A business analyst at ABC Corp. is tasked with improving the company's customer service process. They need to gather a wide range of ideas from a diverse group of stakeholders. Which technique should they employ?", "opts": ["Benchmarking", "Data Dictionary", "Balanced Scorecard", "Brainstorming"], "key": "D", "expl": "Brainstorming is a technique used to generate a wide range of ideas from a group. It encourages free thinking and open exchange of ideas, which makes it an ideal technique for a business analyst who needs to collect a diverse set of ideas from a group of stakeholders. In the context of improving ABC Corp.'s customer service process, brainstorming could help generate innovative solutions and identify potential areas for improvement.Option 1: Benchmarking is a technique for comparing an organization's performance against industry standards or best practices. While it can provide valuable insights, it is not primarily used to generate a wide range of ideas from a group.Option 3: The Balanced Scorecard is a strategic planning and management system used to align business activities with the vision and strategy of the organization. It does not directly involve idea generation from a group.Option 4: A Data Dictionary is a tool used to define and manage all the data elements in a system. It does not involve idea generation from a group.", "dom": "Elicitation and Collaboration"}, {"q": "What does \"Specify and Model Requirements\" task include?", "opts": ["It includes only refining elicitation results.", "It only includes specifying requirements.", "It only includes modelling requirements.", "It includes analyzing, synthesizing, and refining elicitation results into requirements and designs."], "key": "D", "expl": "According to BABOK® v3, the purpose of Specify and Model Requirements is to analyze, synthesize, and refine elicitation results into requirements and designs. Therefore, all of these elements are included in the task.BABOK v3 Chapter 7.1.1", "dom": "Requirements Analysis and Design Definition"}, {"q": "You are a business analyst working on a new project to develop a mobile application for online shopping. The project manager is discussing various risk management strategies. Which of the following would NOT be considered a standard strategy within the context of BABOK v3's 'Requirements Analysis and Design Definition' knowledge area?", "opts": ["Mitigating the risk", "Transferring the risk", "Accepting the risk", "Ignoring the risk"], "key": "D", "expl": "Ignoring the risk is not a standard strategy in risk management. Standard strategies include accepting, mitigating, or transferring the risk. Ignoring the risk could lead to unexpected project delays, cost overruns, or failure to achieve project objectives.Option 2: Accepting the risk is a standard strategy in risk management. It involves acknowledging the risk and preparing a contingency plan should the risk occur.Option 3: Mitigating the risk is a standard strategy in risk management. It involves taking steps to reduce the likelihood or impact of the risk.Option 4: Transferring the risk is a standard strategy in risk management. It involves shifting the risk to a third party, such as through insurance.", "dom": "Requirements Analysis and Design Definition"}, {"q": "Consider the different types of business rules used in business analysis. One of these doesn't typically fit into the common category. Can you identify which one?", "opts": ["Actionenabler rules", "Derivation rules", "Constraint rules", "Deployment rules"], "key": "D", "expl": "Business rules can be classified into three major types: Constraint rules that limit the actions that an organization can take. Actionenabler rules that describe the circumstances under which an organization will take certain actions. And Derivation rules, which specify how to infer or calculate new information from data that the organization knows. Deployment rules, on the other hand, are not a recognized type of business rule.BABOK v3 Chapter 10.9", "dom": "Understanding Business Analysis"}];
+const LETTERS = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+let submitted = false;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+$("total1").textContent = QUESTIONS.length;
+$("examSub").textContent = QUESTIONS.length + " câu hỏi trắc nghiệm";
+
+/* ---------- Bắt đầu ---------- */
+function start(){
+  const name = $("name").value.trim();
+  if (!name){ $("nameErr").textContent = "Vui lòng nhập họ và tên trước khi làm bài."; $("name").focus(); return; }
+  $("nameErr").textContent = "";
+  $("who").textContent = name;
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
+  build();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+$("startBtn").addEventListener("click", start);
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+
+/* ---------- Dựng câu hỏi ---------- */
+function build(){
+  const list = $("list");
+  list.textContent = "";
+  QUESTIONS.forEach((q, i) => {
+    const box = el("article", "q"); box.id = "q" + i;
+    const h = el("h2"); h.append(el("span", null, "Câu " + (i+1) + "/" + QUESTIONS.length));
+    box.append(h, el("p", "text", q.q));
+    const opts = el("div", "opts");
+    opts.setAttribute("role", "radiogroup");
+    q.opts.forEach((t, k) => {
+      const lab = el("label", "opt");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "q" + i; inp.value = LETTERS[k];
+      inp.addEventListener("change", updateProgress);
+      lab.append(inp, el("span", "k", LETTERS[k] + "."), el("span", null, t));
+      opts.append(lab);
+    });
+    box.append(opts);
+    list.append(box);
+  });
+}
+
+function answerOf(i){
+  const c = document.querySelector('input[name="q' + i + '"]:checked');
+  return c ? c.value : null;
+}
+function updateProgress(){
+  if (submitted) return;
+  let n = 0;
+  QUESTIONS.forEach((_, i) => { if (answerOf(i)) n++; });
+  $("prog").textContent = "Đã trả lời " + n + "/" + QUESTIONS.length;
+}
+
+/* ---------- Giải thích: tách phần chính và phần "Option N:" ---------- */
+function splitExplain(txt){
+  const parts = txt.split(/\s*Option \d+:\s*/);
+  return { main: parts[0].trim(), extra: parts.slice(1).map(s => s.trim()).filter(Boolean) };
+}
+
+/* ---------- Nộp bài ---------- */
+function submit(){
+  if (submitted) return;
+  submitted = true;
+  let right = 0, wrong = 0, skipped = 0;
+
+  QUESTIONS.forEach((q, i) => {
+    const box = $("q" + i);
+    const picked = answerOf(i);
+    const keyIdx = LETTERS.indexOf(q.key);
+    box.classList.add("locked");
+
+    let state;
+    if (!picked){ state = "skip"; skipped++; }
+    else if (picked === q.key){ state = "ok"; right++; }
+    else { state = "bad"; wrong++; }
+    box.classList.add("r-" + state);
+
+    box.querySelector("h2").append(el("span", "badge",
+      state === "ok" ? "✓ Đúng" : state === "bad" ? "✗ Sai" : "Chưa trả lời"));
+
+    box.querySelectorAll(".opt").forEach((lab, k) => {
+      const inp = lab.querySelector("input");
+      inp.disabled = true;
+      if (k === keyIdx){ lab.classList.add("correct"); lab.append(el("span", "tag", "✓ Đáp án đúng")); }
+      else if (LETTERS[k] === picked){ lab.classList.add("wrong"); lab.append(el("span", "tag", "✗ Bạn chọn")); }
+    });
+
+    const ex = el("div", "explain");
+    ex.append(el("p", "ans", "Đáp án đúng: " + q.key + ". " + q.opts[keyIdx]));
+    const s = splitExplain(q.expl);
+    if (s.main) ex.append(el("p", null, s.main));
+    if (s.extra.length){
+      const ul = el("ul");
+      s.extra.forEach(t => ul.append(el("li", null, t)));
+      ex.append(ul);
+    }
+    if (q.dom) ex.append(el("div", "domain", "Lĩnh vực: " + q.dom));
+    box.append(ex);
+  });
+
+  const total = QUESTIONS.length;
+  const pct = right / total * 100;
+  const pctTxt = (Math.round(pct * 10) / 10).toString().replace(".", ",") + "%";
+  const res = $("result");
+  res.textContent = "";
+  res.append(el("h2", null, "Kết quả của " + $("who").textContent));
+  const stats = el("div", "stats");
+  [[right + "/" + total, "Số câu đúng"], [pctTxt, "Tỷ lệ câu đúng"], [String(wrong), "Câu sai"], [String(skipped), "Chưa trả lời"]]
+    .forEach(([b, s]) => { const d = el("div", "stat"); d.append(el("b", null, b), el("span", null, s)); stats.append(d); });
+  const bar = el("div", "bar"); const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
+  res.append(stats, bar);
+  const again = el("button", "ghost", "Làm lại bài thi"); again.type = "button"; again.style.marginTop = "16px";
+  again.addEventListener("click", () => location.reload());
+  res.append(again);
+  res.classList.remove("hidden");
+
+  $("whoNote").textContent = "Đã nộp bài";
+  $("prog").textContent = "Đúng " + right + "/" + total + " (" + pctTxt + ")";
+  $("submitBtn").textContent = "Lên đầu trang";
+  $("submitBtn").onclick = () => window.scrollTo(0,0);
+  window.scrollTo(0,0);
+  res.focus({preventScroll:true});
+}
+$("submitBtn").addEventListener("click", submit);
+</script>
+</body>
+</html>
