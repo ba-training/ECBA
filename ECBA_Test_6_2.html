@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECBA Test 6.2</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#1a2230; --muted:#5b6678; --line:#d9e0ea;
+  --brand:#1d4f91; --brand-ink:#ffffff; --brand-soft:#e4edf8;
+  --ok:#17703f; --ok-soft:#e1f4e8; --bad:#a82f26; --bad-soft:#fbe6e3; --skip:#7a5a00; --skip-soft:#fbf0d2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151d; --surface:#1a212c; --ink:#e8edf4; --muted:#9aa6b8; --line:#2c3646;
+    --brand:#7fb0ee; --brand-ink:#0d1a2b; --brand-soft:#203248;
+    --ok:#6fd49a; --ok-soft:#173526; --bad:#ff9a90; --bad-soft:#3d1f1c; --skip:#f0cf72; --skip-soft:#38300f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:28px 16px;text-align:center}
+header.top h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;letter-spacing:.2px}
+header.top p{margin:6px 0 0;opacity:.85;font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px}
+.hidden{display:none!important}
+label.field{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--bad);margin:8px 0 0;min-height:1.4em;font-size:.92rem}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:hover{filter:brightness(1.08)}
+.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-top:20px}
+.who strong{color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px;border-left-width:6px}
+.q h2{margin:0 0 4px;font-size:.95rem;color:var(--muted);font-weight:600;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.q .text{margin:0 0 14px;font-size:1.05rem;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--brand)}
+.opt input{margin-top:5px;accent-color:var(--brand)}
+.opt .k{font-weight:700;min-width:1.3em}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:var(--line)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt .tag{margin-left:auto;font-size:.85rem;font-weight:700;white-space:nowrap;padding-left:8px}
+.opt.correct .tag{color:var(--ok)} .opt.wrong .tag{color:var(--bad)}
+.q.r-ok{border-left-color:var(--ok)} .q.r-bad{border-left-color:var(--bad)} .q.r-skip{border-left-color:var(--skip)}
+.badge{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.r-ok .badge{background:var(--ok-soft);color:var(--ok)}
+.r-bad .badge{background:var(--bad-soft);color:var(--bad)}
+.r-skip .badge{background:var(--skip-soft);color:var(--skip)}
+.explain{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.explain .ans{margin:0 0 8px;font-weight:700}
+.explain p{margin:0 0 8px}
+.explain ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.explain li{margin-bottom:6px}
+.domain{font-size:.85rem;color:var(--muted);margin-top:8px}
+.result{border-width:2px;border-color:var(--brand)}
+.result h2{margin:0 0 12px;font-size:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px}
+.dock .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dock .prog{color:var(--muted);font-size:.95rem}
+.note{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="examTitle">ECBA Test 6.2</h1>
+  <p id="examSub"></p>
+</header>
+
+<main class="wrap">
+  <section id="start" class="card">
+    <label class="field" for="name">Nhập họ và tên của bạn để bắt đầu làm bài</label>
+    <input id="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" maxlength="80">
+    <p class="err" id="nameErr" role="alert"></p>
+    <button id="startBtn" type="button">Bắt đầu làm bài</button>
+    <p class="note">Bài gồm <span id="total1"></span> câu trắc nghiệm. Bạn có thể nộp bài bất cứ lúc nào; câu chưa trả lời sẽ tính là sai.</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="who"><span>Thí sinh: <strong id="who"></strong></span><span id="whoNote"></span></div>
+    <div id="result" class="card result hidden" tabindex="-1"></div>
+    <form id="form" onsubmit="return false"><div id="list"></div></form>
+  </section>
+</main>
+
+<div class="dock hidden" id="dock">
+  <div class="in">
+    <span class="prog" id="prog"></span>
+    <button id="submitBtn" type="button">Nộp bài</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "What is not typically a benefit of using decision analysis in business analysis?", "opts": ["Providing a clear justification for decisions", "Reducing the need for stakeholder engagement", "Improving understanding of the decisionmaking process", "Reducing the risk of making a poor decision"], "key": "B", "expl": "Decision analysis is a systematic, quantitative, and visual approach to addressing and evaluating important choices confronted by organizations. It is designed to improve and support decisionmaking processes, not to replace stakeholder engagement. It provides clear justification for decisions and reduces the risk of poor decisionmaking, but it doesn't reduce the need for stakeholder engagement.BABOK v3 Chapter 10.16", "dom": "Context"}, {"q": "You are a business analyst working on a project to develop a new software system. The project is in the design phase, and you are maintaining the requirements. Which of the following would be most essential for you to consider while maintaining the requirements?", "opts": ["The project implementation plans", "The original requirements document", "The project's design documents", "Feedback from the project stakeholders"], "key": "B", "expl": "Maintaining requirements involves managing changes to the requirements and ensuring they remain aligned with the business objectives. The original requirements document serves as the baseline for this process. It contains the requirements as they were originally understood and agreed upon. Any changes to the requirements would need to be compared to this original document to ensure they are still in line with the project's objectives.Option Option1: While feedback from stakeholders is important in many aspects of a project, it is not a primary input for maintaining requirements. Stakeholder feedback is more relevant in the process of gathering and defining requirements.Option Option2: The project implementation plans are not a primary input for maintaining requirements. These plans are more relevant in the later stages of the project, after the requirements have been defined and agreed upon.Option Option4: Design documents are an output of the design phase, not an input for maintaining requirements. These documents describe how the requirements will be implemented, but they do not provide information about what the requirements are.", "dom": "Requirements Life Cycle Management"}, {"q": "Oscar is tasked with facilitating the change assessment process for his company's upcoming project. Which tool or technique from BABOK® v3 should he consider using?", "opts": ["Social Media Analysis", "Network Analysis", "SWOT Analysis", "Decision Analysis"], "key": "D", "expl": "In the \"5.4.6 Techniques\" section, it is mentioned that Decision Analysis is used to facilitate the change assessment process. The other options such as Social Media Analysis, SWOT Analysis, and Network Analysis are not mentioned in this context.BABOK v3 Chapter 5.4.6", "dom": "Change"}, {"q": "As a business analyst, you are creating a UML Use Case Diagram for a new project. What is the main purpose of this diagram?", "opts": ["To model the data flow in the system.", "To represent the functional requirements of a system.", "To show the dynamic behavior of the system.", "To visualize the static structure of the system."], "key": "B", "expl": "The main purpose of a UML Use Case Diagram is to represent the functional requirements of a system. It helps to understand the interactions between the system and its users, and what functionality is provided by the system to fulfill the users' needs. This aligns with the BABOK v3 Chapter 7 'Requirements Analysis and Design Definition' knowledge area and Task 6 'Analyze Potential Value and Recommend Solution'.Option 1: Modeling the data flow in the system is typically done using a Data Flow Diagram (DFD), not a UML Use Case Diagram.Option 2: Visualizing the static structure of the system is typically done using a Class Diagram or Object Diagram, not a UML Use Case Diagram.Option 4: Showing the dynamic behavior of the system is typically done using a Sequence Diagram or State Diagram, not a UML Use Case Diagram.", "dom": "Techniques"}, {"q": "During the elicitation process, the business analyst is required to record the information produced. What is the primary purpose of this activity?", "opts": ["To evaluate the effectiveness of the elicitation activities", "To provide evidence for the success of the change implementation", "To record the information produced during elicitation for future reference and use", "To provide a reference for future elicitation activities"], "key": "C", "expl": "Recording the information produced during the elicitation process is crucial for future reference and use. This ensures that all the gathered information is documented and can be revisited in the future. It also helps in maintaining a clear record of the elicitation process, which can be useful for future elicitation activities and for assessing the effectiveness of the elicitation techniques used.Option 1: While providing a reference for future elicitation activities is one of the benefits of recording elicitation outcomes, it is not the primary purpose. The main purpose is to document the information for future reference and use.Option 2: Evaluating the effectiveness of the elicitation activities is not the primary purpose of recording elicitation outcomes. However, it can be a byproduct of the process.Option 3: Providing evidence for the success of the change implementation is not the primary purpose of recording elicitation outcomes. The primary purpose is to document the information for future reference and use.", "dom": "Elicitation and Collaboration"}, {"q": "As a business analyst, you are working on a new project to develop a mobile application. Your task is to 'Specify and Model Requirements'. What would be the primary purpose of this task in this context?", "opts": ["To provide a basis for discussion to reach a conclusion about solution options.", "To analyze, synthesize, and refine elicitation results into requirements and designs.", "To define the technical designs created by software developers, data architects, and other implementation subject matter experts.", "To ensure the consistency of the model components."], "key": "B", "expl": "The task 'Specify and Model Requirements' primarily aims to analyze, synthesize, and refine elicitation results into requirements and designs. This task is crucial in the context of developing a mobile application, as it helps in translating the elicitation results into clear, concise, and comprehensive requirements and designs. This not only aids in better understanding of the project requirements but also provides a clear path for the development team to follow.Option 1: While providing a basis for discussion to reach a conclusion about solution options is an important aspect of business analysis, it is not the primary purpose of the task 'Specify and Model Requirements'.Option 2: Defining the technical designs created by software developers, data architects, and other implementation subject matter experts is generally not the responsibility of a business analyst. This task is more related to the implementation phase.Option 3: Ensuring the consistency of the model components is a part of the task 'Specify and Model Requirements', but it is not its primary purpose. The main aim is to convert elicitation results into requirements and designs.", "dom": "Requirements Analysis and Design Definition"}, {"q": "A project manager is reviewing various risk management strategies for an upcoming project. Which of the following should NOT be considered as a strategy?", "opts": ["Acceptance", "Transfer", "Ignorance", "Mitigation"], "key": "C", "expl": "Ignorance is not a risk management strategy. Acceptance, mitigation, and transfer are examples of strategies often used in risk management. Ignoring risks could lead to serious negative consequences for a project or an organization.BABOK v3 Chapter 10.38", "dom": "Change"}, {"q": "During the 'Analyze Potential Value and Recommend Solution' task, a business analyst is conducting an elicitation session for a new project. Who is the most likely to provide valuable business analysis information?", "opts": ["The customer who requested the project", "The Quality Assurance team who validates the project deliverables", "The Project Manager who oversees the project", "The vendor who provides the raw materials"], "key": "A", "expl": "In the context of business analysis, the customer is the primary source of valuable information during elicitation. They are the ones who understand their needs, expectations, and constraints the best. Therefore, they are the ones who can provide the most valuable and relevant information for the business analyst to analyze and use in recommending a solution.Option 1: While the vendor who provides the raw materials can provide important information about the materials, they may not have a comprehensive understanding of the customer's needs and expectations. Therefore, their information may not be as valuable during the elicitation process.Option 2: The Quality Assurance team plays a crucial role in validating the project deliverables, but they might not have the necessary information about the customer's needs and expectations during the elicitation process.Option 3: While the Project Manager oversees the project, they may not be the primary source of valuable business analysis information during the elicitation process. Their main focus is on managing the project's resources, timeline, and scope.", "dom": "Elicitation and Collaboration"}, {"q": "In a new software development project, the business analyst failed to identify a key stakeholder during the initial stages. What could be the potential outcome of this oversight?", "opts": ["The stakeholder might feel personally offended.", "There could be increased costs and decreased stakeholder satisfaction.", "The business analyst might receive a promotion.", "The project might be completed ahead of schedule."], "key": "B", "expl": "Identifying stakeholders is a crucial part of the business analysis. If a key stakeholder is not identified in time, they may not have the opportunity to provide critical input or voice their concerns about the project. This could lead to misaligned expectations, rework, increased costs, and decreased stakeholder satisfaction.Option 1: While it's possible that a project could finish earlier if there are fewer stakeholders to consult, this is not typically the case. More often, failing to identify a key stakeholder could lead to delays and increased costs due to rework.Option 2: The business analyst's job performance is not directly related to the number of stakeholders identified. Indeed, failing to identify a key stakeholder could negatively impact the analyst's performance review.Option 4: While it's possible that a stakeholder might feel personally offended if they are not identified and consulted, the more significant impact is likely to be on the project's costs and outcomes.", "dom": "Elicitation and Collaboration"}, {"q": "When does the process of requirements allocation typically begin?", "opts": ["When a solution approach has been determined", "When the design options have been described", "When the stakeholders have been identified", "When the future state is defined"], "key": "A", "expl": "The process of requirements allocation typically begins when a solution approach has been determined and continues until all valid requirements are allocated. This process isn't initiated when the future state is defined, the stakeholders are identified, or the design options are described.BABOK v3 Chapter 7.5.4", "dom": "Solution"}, {"q": "Who can participate in confirming elicitation results?", "opts": ["Stakeholders and any individual involved", "Domain Subject Matter Experts only", "Business analysts and domain experts", "Business analysts and stakeholders"], "key": "A", "expl": "All types of stakeholders and any individual involved may need to participate in confirming elicitation results. This ensures that different perspectives are considered and that the elicited information is validated by relevant parties.BABOK v3 Chapter 4.3.7", "dom": "Stakeholder"}, {"q": "During a change initiative at XYZ Corporation, which stakeholders are most likely to be communicated with?", "opts": ["End User and Tester only", "Implementation Subject Matter Expert and Tester only", "Customer and Implementation Subject Matter Expert only", "Domain Subject Matter Expert and any stakeholder"], "key": "D", "expl": "BABOK® v3 mentions that all types of stakeholders will likely need to be communicated with at some point during the change initiative. However, it specifically highlights the importance of domain subject matter experts in understanding and validating the business analysis information throughout the change initiative.BABOK v3 Chapter 4.4.7", "dom": "Stakeholder"}, {"q": "You are a business analyst working on a new software development project. The project team is currently working on defining use cases. Which of the following would NOT typically be included in a use case description?", "opts": ["Main Success Scenario", "Preconditions", "Postconditions", "Actor's favorite color"], "key": "D", "expl": "A use case description typically includes the preconditions, postconditions, and the main success scenario. Preconditions are the conditions that must be true before the use case can be started. Postconditions are the conditions that are true after the use case has been successfully completed. The main success scenario describes the sequence of steps that leads to a successful completion of the use case.Option 2: Postconditions are typically included in a use case description as they describe the state of the system after the use case has been successfully completed.Option 3: Preconditions are typically included in a use case description as they describe the conditions that must be true before the use case can be started.Option 4: The main success scenario is typically included in a use case description as it outlines the sequence of steps that leads to a successful completion of the use case.", "dom": "Techniques"}, {"q": "Your organization is initiating a new project to develop a mobile application for online shopping. As a business analyst, which task should you prioritize to ensure the solution meets the business need?", "opts": ["Determining the budget for the project", "Analyzing potential value and recommending a solution", "Designing the user interface of the application", "Analyzing the market trends for online shopping applications"], "key": "B", "expl": "According to the BABOK v3, under the Knowledge Area of 'Requirements Analysis and Design Definition' and Task 6 'Analyze Potential Value and Recommend Solution', a business analyst is responsible for analyzing potential value and recommending a solution that meets the business need. This includes understanding the business problem or opportunity, exploring potential solutions, and recommending a solution that delivers the most value to the stakeholders.Option 1: While analyzing market trends can provide valuable insights, it is not the primary task of a business analyst when initiating a project. This task is more related to the marketing team.Option 2: Determining the budget for the project is typically the responsibility of the project manager, not the business analyst.Option 4: Designing the user interface of the application is the responsibility of the design team. The business analyst may contribute to this process, but it is not their primary task.", "dom": "Business Analysis Planning and Monitoring"}, {"q": "As a Business Analyst, you are in the process of evaluating multiple design options for a new project. Your primary focus should be on which of the following aspects?", "opts": ["Determining ways to satisfy one or more needs in a context", "Detailing the present state of the organization", "Identifying the risks associated with the project", "Planning the process of transitioning to the future state"], "key": "A", "expl": "The primary focus when evaluating design options should be on determining ways to satisfy one or more needs in a context. This is because the purpose of these design options is to provide solutions that cater to the needs of the stakeholders within the specific context of the project.Option 1: While identifying risks is an important part of any project, it is not the primary focus when evaluating design options. The focus here should be on finding solutions to meet the needs of the stakeholders.Option 2: Detailing the present state of the organization is an aspect of the initial analysis, not the primary focus when evaluating design options for a project.Option 3: Planning the process of transitioning to the future state is an important aspect of change management, but it is not the primary focus when evaluating design options. The focus should be on finding solutions to meet the needs of the stakeholders.", "dom": "Requirements Analysis and Design Definition"}];
+const LETTERS = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+let submitted = false;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+$("total1").textContent = QUESTIONS.length;
+$("examSub").textContent = QUESTIONS.length + " câu hỏi trắc nghiệm";
+
+/* ---------- Bắt đầu ---------- */
+function start(){
+  const name = $("name").value.trim();
+  if (!name){ $("nameErr").textContent = "Vui lòng nhập họ và tên trước khi làm bài."; $("name").focus(); return; }
+  $("nameErr").textContent = "";
+  $("who").textContent = name;
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
+  build();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+$("startBtn").addEventListener("click", start);
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+
+/* ---------- Dựng câu hỏi ---------- */
+function build(){
+  const list = $("list");
+  list.textContent = "";
+  QUESTIONS.forEach((q, i) => {
+    const box = el("article", "q"); box.id = "q" + i;
+    const h = el("h2"); h.append(el("span", null, "Câu " + (i+1) + "/" + QUESTIONS.length));
+    box.append(h, el("p", "text", q.q));
+    const opts = el("div", "opts");
+    opts.setAttribute("role", "radiogroup");
+    q.opts.forEach((t, k) => {
+      const lab = el("label", "opt");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "q" + i; inp.value = LETTERS[k];
+      inp.addEventListener("change", updateProgress);
+      lab.append(inp, el("span", "k", LETTERS[k] + "."), el("span", null, t));
+      opts.append(lab);
+    });
+    box.append(opts);
+    list.append(box);
+  });
+}
+
+function answerOf(i){
+  const c = document.querySelector('input[name="q' + i + '"]:checked');
+  return c ? c.value : null;
+}
+function updateProgress(){
+  if (submitted) return;
+  let n = 0;
+  QUESTIONS.forEach((_, i) => { if (answerOf(i)) n++; });
+  $("prog").textContent = "Đã trả lời " + n + "/" + QUESTIONS.length;
+}
+
+/* ---------- Giải thích: tách phần chính và phần "Option N:" ---------- */
+function splitExplain(txt){
+  const parts = txt.split(/\s*Option \d+:\s*/);
+  return { main: parts[0].trim(), extra: parts.slice(1).map(s => s.trim()).filter(Boolean) };
+}
+
+/* ---------- Nộp bài ---------- */
+function submit(){
+  if (submitted) return;
+  submitted = true;
+  let right = 0, wrong = 0, skipped = 0;
+
+  QUESTIONS.forEach((q, i) => {
+    const box = $("q" + i);
+    const picked = answerOf(i);
+    const keyIdx = LETTERS.indexOf(q.key);
+    box.classList.add("locked");
+
+    let state;
+    if (!picked){ state = "skip"; skipped++; }
+    else if (picked === q.key){ state = "ok"; right++; }
+    else { state = "bad"; wrong++; }
+    box.classList.add("r-" + state);
+
+    box.querySelector("h2").append(el("span", "badge",
+      state === "ok" ? "✓ Đúng" : state === "bad" ? "✗ Sai" : "Chưa trả lời"));
+
+    box.querySelectorAll(".opt").forEach((lab, k) => {
+      const inp = lab.querySelector("input");
+      inp.disabled = true;
+      if (k === keyIdx){ lab.classList.add("correct"); lab.append(el("span", "tag", "✓ Đáp án đúng")); }
+      else if (LETTERS[k] === picked){ lab.classList.add("wrong"); lab.append(el("span", "tag", "✗ Bạn chọn")); }
+    });
+
+    const ex = el("div", "explain");
+    ex.append(el("p", "ans", "Đáp án đúng: " + q.key + ". " + q.opts[keyIdx]));
+    const s = splitExplain(q.expl);
+    if (s.main) ex.append(el("p", null, s.main));
+    if (s.extra.length){
+      const ul = el("ul");
+      s.extra.forEach(t => ul.append(el("li", null, t)));
+      ex.append(ul);
+    }
+    if (q.dom) ex.append(el("div", "domain", "Lĩnh vực: " + q.dom));
+    box.append(ex);
+  });
+
+  const total = QUESTIONS.length;
+  const pct = right / total * 100;
+  const pctTxt = (Math.round(pct * 10) / 10).toString().replace(".", ",") + "%";
+  const res = $("result");
+  res.textContent = "";
+  res.append(el("h2", null, "Kết quả của " + $("who").textContent));
+  const stats = el("div", "stats");
+  [[right + "/" + total, "Số câu đúng"], [pctTxt, "Tỷ lệ câu đúng"], [String(wrong), "Câu sai"], [String(skipped), "Chưa trả lời"]]
+    .forEach(([b, s]) => { const d = el("div", "stat"); d.append(el("b", null, b), el("span", null, s)); stats.append(d); });
+  const bar = el("div", "bar"); const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
+  res.append(stats, bar);
+  const again = el("button", "ghost", "Làm lại bài thi"); again.type = "button"; again.style.marginTop = "16px";
+  again.addEventListener("click", () => location.reload());
+  res.append(again);
+  res.classList.remove("hidden");
+
+  $("whoNote").textContent = "Đã nộp bài";
+  $("prog").textContent = "Đúng " + right + "/" + total + " (" + pctTxt + ")";
+  $("submitBtn").textContent = "Lên đầu trang";
+  $("submitBtn").onclick = () => window.scrollTo(0,0);
+  window.scrollTo(0,0);
+  res.focus({preventScroll:true});
+}
+$("submitBtn").addEventListener("click", submit);
+</script>
+</body>
+</html>
