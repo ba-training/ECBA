@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECBA Test 6.1</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#1a2230; --muted:#5b6678; --line:#d9e0ea;
+  --brand:#1d4f91; --brand-ink:#ffffff; --brand-soft:#e4edf8;
+  --ok:#17703f; --ok-soft:#e1f4e8; --bad:#a82f26; --bad-soft:#fbe6e3; --skip:#7a5a00; --skip-soft:#fbf0d2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151d; --surface:#1a212c; --ink:#e8edf4; --muted:#9aa6b8; --line:#2c3646;
+    --brand:#7fb0ee; --brand-ink:#0d1a2b; --brand-soft:#203248;
+    --ok:#6fd49a; --ok-soft:#173526; --bad:#ff9a90; --bad-soft:#3d1f1c; --skip:#f0cf72; --skip-soft:#38300f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:28px 16px;text-align:center}
+header.top h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;letter-spacing:.2px}
+header.top p{margin:6px 0 0;opacity:.85;font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px}
+.hidden{display:none!important}
+label.field{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--bad);margin:8px 0 0;min-height:1.4em;font-size:.92rem}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:hover{filter:brightness(1.08)}
+.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-top:20px}
+.who strong{color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px;border-left-width:6px}
+.q h2{margin:0 0 4px;font-size:.95rem;color:var(--muted);font-weight:600;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.q .text{margin:0 0 14px;font-size:1.05rem;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--brand)}
+.opt input{margin-top:5px;accent-color:var(--brand)}
+.opt .k{font-weight:700;min-width:1.3em}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:var(--line)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt .tag{margin-left:auto;font-size:.85rem;font-weight:700;white-space:nowrap;padding-left:8px}
+.opt.correct .tag{color:var(--ok)} .opt.wrong .tag{color:var(--bad)}
+.q.r-ok{border-left-color:var(--ok)} .q.r-bad{border-left-color:var(--bad)} .q.r-skip{border-left-color:var(--skip)}
+.badge{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.r-ok .badge{background:var(--ok-soft);color:var(--ok)}
+.r-bad .badge{background:var(--bad-soft);color:var(--bad)}
+.r-skip .badge{background:var(--skip-soft);color:var(--skip)}
+.explain{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.explain .ans{margin:0 0 8px;font-weight:700}
+.explain p{margin:0 0 8px}
+.explain ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.explain li{margin-bottom:6px}
+.domain{font-size:.85rem;color:var(--muted);margin-top:8px}
+.result{border-width:2px;border-color:var(--brand)}
+.result h2{margin:0 0 12px;font-size:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px}
+.dock .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dock .prog{color:var(--muted);font-size:.95rem}
+.note{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="examTitle">ECBA Test 6.1</h1>
+  <p id="examSub"></p>
+</header>
+
+<main class="wrap">
+  <section id="start" class="card">
+    <label class="field" for="name">Nhập họ và tên của bạn để bắt đầu làm bài</label>
+    <input id="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" maxlength="80">
+    <p class="err" id="nameErr" role="alert"></p>
+    <button id="startBtn" type="button">Bắt đầu làm bài</button>
+    <p class="note">Bài gồm <span id="total1"></span> câu trắc nghiệm. Bạn có thể nộp bài bất cứ lúc nào; câu chưa trả lời sẽ tính là sai.</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="who"><span>Thí sinh: <strong id="who"></strong></span><span id="whoNote"></span></div>
+    <div id="result" class="card result hidden" tabindex="-1"></div>
+    <form id="form" onsubmit="return false"><div id="list"></div></form>
+  </section>
+</main>
+
+<div class="dock hidden" id="dock">
+  <div class="in">
+    <span class="prog" id="prog"></span>
+    <button id="submitBtn" type="button">Nộp bài</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "What is not typically evaluated in an impact analysis in business analysis?", "opts": ["Potential effects on project costs", "Potential effects on project schedule", "Potential effects on user experience", "Potential effects on the company's stock price"], "key": "D", "expl": "In an impact analysis in business analysis, potential effects on the project schedule, project costs, and user experience are typically evaluated. While the company's stock price might be indirectly affected by changes in a project, it is typically not directly evaluated in an impact analysis as it is influenced by many other external factors.BABOK v3 Chapter 10.24", "dom": "Business Analysis and the BA Professional"}, {"q": "What positive outcome can be expected from effectively monitoring stakeholder engagement in the Manage Stakeholder Collaboration process?", "opts": ["Diversion of stakeholders to other work", "None of the above", "Elicitation activities providing the quality of business analysis information required", "Delayed approvals"], "key": "C", "expl": "In the context of the Manage Stakeholder Collaboration process, the primary benefit of effective monitoring of stakeholder engagement is to ensure that elicitation activities result in the necessary quality of business analysis information. This is achieved by ensuring that appropriate stakeholders are engaged effectively, understanding their attitudes and interests, confirming elicitation results promptly, and maintaining agreements and commitments. Options 2 and 3, on the other hand, represent risks or potential negative outcomes, rather than benefits, of the process.Ref: BABOK v3 Chapter 4.5.4", "dom": "Stakeholder"}, {"q": "In the context of a new software development project, the business analyst is tasked with defining the requirements. Which of the following factors primarily determines the level of abstraction of a requirement?", "opts": ["The duration of the project.", "The budget allocated for the project.", "The number of stakeholders involved in the project.", "The type of requirement and the intended audience for the requirement."], "key": "D", "expl": "The level of abstraction of a requirement is primarily determined by the type of requirement and the intended audience for the requirement. This is because different types of requirements (e.g., functional, nonfunctional, transition) may require different levels of detail, and different audiences (e.g., stakeholders, team members, end users) may have different levels of understanding and different needs for information.Option 1: While the number of stakeholders can influence the complexity of the project, it does not directly determine the level of abstraction of a requirement. The level of detail in a requirement should be appropriate for its type and audience, regardless of the number of stakeholders.Option 3: The budget allocated for the project may influence the scope and scale of the project, but it does not directly determine the level of abstraction of a requirement. The level of detail in a requirement should be appropriate for its type and audience, regardless of the project budget.Option 4: The duration of the project may influence the timeline for requirement gathering and analysis, but it does not directly determine the level of abstraction of a requirement. The level of detail in a requirement should be appropriate for its type and audience, regardless of the project duration.", "dom": "Requirements Analysis and Design Definition"}, {"q": "What is the main purpose of verifying requirements in business analysis?", "opts": ["To rank requirements according to their importance", "To design new solutions for the business", "To ensure that requirements and designs meet quality standards", "To identify problematic requirements during requirements communication"], "key": "C", "expl": "The primary aim of verifying requirements is to ascertain that they adhere to quality standards and serve the purpose they are intended for.Although options A, C, and D could be a part of the requirements analysis process, they don't encapsulate the main goal of verification, which is to ensure the quality of the requirements and designs.BABOK v3 Chapter 7.2.1", "dom": "Implementing Business Analysis"}, {"q": "In the context of requirements architecture, your team is working on a project in the healthcare sector. You decide to use an architectural framework for the project. What does this architectural framework refer to?", "opts": ["The structure of the business analysis information", "The actual requirements and designs for a particular solution from a chosen viewpoint", "A collection of viewpoints that is standard across an industry, sector, or organization", "The entire set of requirements understood by the audience"], "key": "C", "expl": "An architectural framework in the context of requirements architecture refers to a collection of viewpoints that is standard across an industry, sector, or organization. In this scenario, since the project is in the healthcare sector, the architectural framework would be a set of viewpoints that are standard in the healthcare industry. This framework would help the team understand and manage the complexity of the project requirements.Option 1: The structure of the business analysis information is not what an architectural framework refers to. The structure of the information is a part of the requirements architecture but it is not the architectural framework itself.Option 2: The actual requirements and designs for a particular solution from a chosen viewpoint are also not what an architectural framework refers to. This is a part of the requirements architecture but it is not the architectural framework itself.Option 3: The entire set of requirements understood by the audience is not what an architectural framework refers to. This is a part of the requirements architecture but it is not the architectural framework itself.", "dom": "Business Analysis and the BA Professional"}, {"q": "In the middle of a project, the marketing and IT department heads have a disagreement over the interpretation of a system feature's requirement. Which of the following is the most likely outcome of this situation?", "opts": ["The project team decides to take a vacation", "The project team receives a pay raise", "The project team faces a conflict", "The project team has a celebration"], "key": "C", "expl": "When different stakeholders have different understandings of a system feature's requirement, it is likely to result in a conflict. This is because each stakeholder's understanding of the requirement may be based on their own department's needs and objectives, which may not align with those of other departments. This can lead to disagreements and conflicts within the project team, which can hamper the progress of the project (BABOK v3 Chapter 7, Task 6: Analyze Potential Value and Recommend Solution).Option 1: A vacation is not a likely outcome of a disagreement over a system feature's requirement. While a vacation might be a welcome break for the project team, it does not address the underlying issue of the disagreement.Option 2: A pay raise is not a likely outcome of a disagreement over a system feature's requirement. While a pay raise might be a desirable outcome for the project team, it is not directly related to the resolution of the disagreement.Option 3: A celebration is not a likely outcome of a disagreement over a system feature's requirement. While a celebration might be a desirable outcome for the project team, it is not directly related to the resolution of the disagreement.", "dom": "Elicitation and Collaboration"}, {"q": "A recruiting manager is reviewing several job roles in the company. Which job title is least likely to be associated with performing business analysis tasks?", "opts": ["Product manager", "Marketing specialist", "Data analyst", "Business architect"], "key": "B", "expl": "In the BABOK® v3, a range of job titles are listed that may also perform the tasks associated with a business analyst, including business architect, data analyst, and product manager. Marketing specialist is not among the job titles mentioned in the context of business analysis, making option D the correct choice.BABOK v3 Chapter 1.3", "dom": "Understanding Business Analysis"}, {"q": "Robert, a business analyst, is working on a project that requires him to package business analysis information. He has a variety of methods at his disposal. Which of the following combinations of methods would be considered valid for this task?", "opts": ["Formal Documentation, Informal Documentation, and Email or other nonverbal methods", "Informal Documentation, Presentations, and Email or other nonverbal methods", "Formal Documentation, Informal Documentation, and Presentations", "Formal Documentation, Presentations, and Email or other nonverbal methods"], "key": "C", "expl": "The correct answer is Option 1. In the context of business analysis, packaging information can involve a variety of methods. Formal documentation is a standard method used to record and communicate information. It ensures that information is organized, traceable, and easily accessible. Informal documentation also plays a role, as it allows for more flexible, quick communication. Presentations, meanwhile, are a powerful tool for communicating complex information in a digestible way. They allow for visual representation of data and concepts, and facilitate discussion and feedback.Option 2: Option 2 is incorrect. While informal documentation, presentations, and email or other nonverbal methods can all be part of business analysis, the exclusion of formal documentation neglects a key aspect of information packaging. Formal documentation ensures that information is organized, traceable, and easily accessible.Option 3: Option 3 is incorrect. While formal and informal documentation are both important, the exclusion of presentations neglects a powerful tool for communicating complex information. Presentations allow for visual representation of data and concepts, and facilitate discussion and feedback.Option 4: Option 4 is incorrect. While formal documentation and presentations are both important, the exclusion of informal documentation neglects a key aspect of information packaging. Informal documentation allows for more flexible, quick communication.", "dom": "Techniques"}, {"q": "In the context of a new mobile banking application project, the business analyst is preparing a use case. What is the primary purpose of this use case?", "opts": ["To prioritize the tasks in the project.", "To specify the interactions between the system and its actors to achieve a goal.", "To evaluate the profitability of the business initiative.", "To identify the software and hardware requirements of the system."], "key": "B", "expl": "A use case is primarily used to specify the interactions between a system and its actors to achieve a goal. It describes the stepbystep process a user goes through to complete a task using a system. In the context of the mobile banking application, the use case would detail the interactions between the user (actor) and the system (the application) to complete a banking task (goal).Option 1: While a use case can help identify system requirements, this is not its primary purpose. System requirements are typically identified during the requirements elicitation process.Option 3: Prioritizing tasks in a project is typically the role of a project manager, not a use case. A use case focuses on usersystem interactions.Option 4: Evaluating the profitability of a business initiative is typically done during the business case analysis, not with a use case.", "dom": "Requirements Analysis and Design Definition"}, {"q": "Which of the following would not typically participate in the 'Prepare for Elicitation' process?", "opts": ["Domain Subject Matter Expert", "Sponsor", "Project Manager", "Company Janitor"], "key": "D", "expl": "The Project Manager (Option A), Domain Subject Matter Expert (Option B), and Sponsor (Option C. are all stakeholders who would typically be involved in the 'Prepare for Elicitation' process. However, the Company Janitor (Option D. would not typically participate in this process.BABOK v3 Chapter 4.1.7", "dom": "Stakeholder"}, {"q": "You are an Implementation Subject Matter Expert working on a project to enhance an existing software system. The Business Analyst has shared the maintained requirements with you. At this stage, what is your primary role?", "opts": ["To identify business rules that may be similar across the enterprise.", "To reference maintained requirements for developing regression tests and conducting impact analysis for the enhancement.", "To maintain the requirements.", "To approve the requirements for maintenance."], "key": "B", "expl": "As an Implementation Subject Matter Expert, your primary role at this stage is to reference the maintained requirements for developing regression tests and conducting impact analysis for the enhancement. This is because a part of your responsibility includes understanding the impact of the new changes on the existing system, and ensuring that the system continues to function as expected after the enhancement is implemented.Option 1: Approving the requirements for maintenance is not the primary role of the Implementation Subject Matter Expert. This task is typically carried out by the project stakeholders or the Business Analyst.Option 2: Identifying business rules that may be similar across the enterprise is not the primary role of the Implementation Subject Matter Expert. This task is typically carried out by the Business Analyst.Option 4: Maintaining the requirements is not the primary role of the Implementation Subject Matter Expert. This task is typically carried out by the Business Analyst.", "dom": "Elicitation and Collaboration"}, {"q": "All of the following statements about applying Knowledge Areas in the context of different perspectives are true except:", "opts": ["The importance of a knowledge area can vary depending on the perspective being used.", "Certain perspectives might need a deeper focus on specific knowledge areas due to their unique requirements.", "All knowledge areas are applied uniformly across all perspectives.", "Different perspectives might emphasize certain tasks over others within a knowledge area."], "key": "C", "expl": "Knowledge areas are not applied uniformly across all perspectives. The application and emphasis can vary depending on the specific perspective in use.Ref: BABOK v3 Chapter 11", "dom": "Business Analysis and the BA Professional"}, {"q": "A business analyst is facilitating a decisionmaking session. Which of the following best describes the primary focus of his role during this session?", "opts": ["Primarily understanding and clarifying the criteria involved in making the decision", "Introducing completely new ideas not discussed previously", "Making the final decision on behalf of the stakeholders", "Solely documenting the team's decisions and their rationale"], "key": "A", "expl": "In the context of business analysis, the decisionmaking process is not just about selecting an option. At its core, it revolves around understanding the criteria that shape that decision. A business analyst's role during a decisionmaking session is to guide stakeholders through the process of understanding these criteria, ensuring that decisions are wellinformed, rational, and aligned with business objectives. While documenting decisions and analyzing options are also important, the primary focus is on comprehending the decisionmaking criteria and ensuring clarity among stakeholders.Ref: BABOK v3 Chapter 9.1.2", "dom": "Understanding Business Analysis"}, {"q": "A business analyst is working on a project to implement a new software system. The analyst needs to gather requirements from various stakeholders. Why might the analyst need to educate these stakeholders on how an elicitation technique, such as interviewing or prototyping, works or what information is needed?", "opts": ["To encourage the stakeholders to take on the role of a business analyst", "To convince the stakeholders to approve more budget for the project", "To help the stakeholders understand the validity and relevance of the information elicited", "To show off their knowledge and establish dominance over the stakeholders"], "key": "C", "expl": "The correct answer is option 4. It is crucial for a business analyst to educate stakeholders about the elicitation techniques they are using and the information needed. This is not to establish dominance, convince them to approve more budget, or encourage them to take on the analyst's role, but to help them understand the validity and relevance of the elicited information. This understanding can lead to more effective collaboration and better decisionmaking throughout the project.Option 1: Establishing dominance over stakeholders is not a constructive or professional reason for a business analyst to educate stakeholders about elicitation techniques.Option 2: While stakeholders may learn more about the role of a business analyst through this process, encouraging them to take on this role is not the primary purpose of educating them about elicitation techniques.Option 3: Educating stakeholders about elicitation techniques is not a strategy for convincing them to approve more budget for the project. It is about ensuring effective collaboration and decisionmaking.", "dom": "Elicitation and Collaboration"}, {"q": "What are the two main purposes of conducting elicitation according to BABOK® v3?", "opts": ["To explore and discover information relevant to the change.", "To gather stakeholder feedback and evaluate the change implementation.", "To identify risks and develop a risk mitigation strategy.", "To create a project plan and allocate resources."], "key": "A", "expl": "The purpose of conducting elicitation, as mentioned in the text, is to draw out, explore, and identify information relevant to the change. This includes exploring and discovering new information that may be crucial for the analysis and decisionmaking process. The other options do not accurately reflect the purposes of elicitation according to the provided text.BABOK v3 Chapter 4.2.1", "dom": "Implementing Business Analysis"}];
+const LETTERS = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+let submitted = false;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+$("total1").textContent = QUESTIONS.length;
+$("examSub").textContent = QUESTIONS.length + " câu hỏi trắc nghiệm";
+
+/* ---------- Bắt đầu ---------- */
+function start(){
+  const name = $("name").value.trim();
+  if (!name){ $("nameErr").textContent = "Vui lòng nhập họ và tên trước khi làm bài."; $("name").focus(); return; }
+  $("nameErr").textContent = "";
+  $("who").textContent = name;
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
+  build();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+$("startBtn").addEventListener("click", start);
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+
+/* ---------- Dựng câu hỏi ---------- */
+function build(){
+  const list = $("list");
+  list.textContent = "";
+  QUESTIONS.forEach((q, i) => {
+    const box = el("article", "q"); box.id = "q" + i;
+    const h = el("h2"); h.append(el("span", null, "Câu " + (i+1) + "/" + QUESTIONS.length));
+    box.append(h, el("p", "text", q.q));
+    const opts = el("div", "opts");
+    opts.setAttribute("role", "radiogroup");
+    q.opts.forEach((t, k) => {
+      const lab = el("label", "opt");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "q" + i; inp.value = LETTERS[k];
+      inp.addEventListener("change", updateProgress);
+      lab.append(inp, el("span", "k", LETTERS[k] + "."), el("span", null, t));
+      opts.append(lab);
+    });
+    box.append(opts);
+    list.append(box);
+  });
+}
+
+function answerOf(i){
+  const c = document.querySelector('input[name="q' + i + '"]:checked');
+  return c ? c.value : null;
+}
+function updateProgress(){
+  if (submitted) return;
+  let n = 0;
+  QUESTIONS.forEach((_, i) => { if (answerOf(i)) n++; });
+  $("prog").textContent = "Đã trả lời " + n + "/" + QUESTIONS.length;
+}
+
+/* ---------- Giải thích: tách phần chính và phần "Option N:" ---------- */
+function splitExplain(txt){
+  const parts = txt.split(/\s*Option \d+:\s*/);
+  return { main: parts[0].trim(), extra: parts.slice(1).map(s => s.trim()).filter(Boolean) };
+}
+
+/* ---------- Nộp bài ---------- */
+function submit(){
+  if (submitted) return;
+  submitted = true;
+  let right = 0, wrong = 0, skipped = 0;
+
+  QUESTIONS.forEach((q, i) => {
+    const box = $("q" + i);
+    const picked = answerOf(i);
+    const keyIdx = LETTERS.indexOf(q.key);
+    box.classList.add("locked");
+
+    let state;
+    if (!picked){ state = "skip"; skipped++; }
+    else if (picked === q.key){ state = "ok"; right++; }
+    else { state = "bad"; wrong++; }
+    box.classList.add("r-" + state);
+
+    box.querySelector("h2").append(el("span", "badge",
+      state === "ok" ? "✓ Đúng" : state === "bad" ? "✗ Sai" : "Chưa trả lời"));
+
+    box.querySelectorAll(".opt").forEach((lab, k) => {
+      const inp = lab.querySelector("input");
+      inp.disabled = true;
+      if (k === keyIdx){ lab.classList.add("correct"); lab.append(el("span", "tag", "✓ Đáp án đúng")); }
+      else if (LETTERS[k] === picked){ lab.classList.add("wrong"); lab.append(el("span", "tag", "✗ Bạn chọn")); }
+    });
+
+    const ex = el("div", "explain");
+    ex.append(el("p", "ans", "Đáp án đúng: " + q.key + ". " + q.opts[keyIdx]));
+    const s = splitExplain(q.expl);
+    if (s.main) ex.append(el("p", null, s.main));
+    if (s.extra.length){
+      const ul = el("ul");
+      s.extra.forEach(t => ul.append(el("li", null, t)));
+      ex.append(ul);
+    }
+    if (q.dom) ex.append(el("div", "domain", "Lĩnh vực: " + q.dom));
+    box.append(ex);
+  });
+
+  const total = QUESTIONS.length;
+  const pct = right / total * 100;
+  const pctTxt = (Math.round(pct * 10) / 10).toString().replace(".", ",") + "%";
+  const res = $("result");
+  res.textContent = "";
+  res.append(el("h2", null, "Kết quả của " + $("who").textContent));
+  const stats = el("div", "stats");
+  [[right + "/" + total, "Số câu đúng"], [pctTxt, "Tỷ lệ câu đúng"], [String(wrong), "Câu sai"], [String(skipped), "Chưa trả lời"]]
+    .forEach(([b, s]) => { const d = el("div", "stat"); d.append(el("b", null, b), el("span", null, s)); stats.append(d); });
+  const bar = el("div", "bar"); const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
+  res.append(stats, bar);
+  const again = el("button", "ghost", "Làm lại bài thi"); again.type = "button"; again.style.marginTop = "16px";
+  again.addEventListener("click", () => location.reload());
+  res.append(again);
+  res.classList.remove("hidden");
+
+  $("whoNote").textContent = "Đã nộp bài";
+  $("prog").textContent = "Đúng " + right + "/" + total + " (" + pctTxt + ")";
+  $("submitBtn").textContent = "Lên đầu trang";
+  $("submitBtn").onclick = () => window.scrollTo(0,0);
+  window.scrollTo(0,0);
+  res.focus({preventScroll:true});
+}
+$("submitBtn").addEventListener("click", submit);
+</script>
+</body>
+</html>
