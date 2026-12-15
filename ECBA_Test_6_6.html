@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECBA Test 6.6</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f6fa; --surface:#ffffff; --ink:#1a2230; --muted:#5b6678; --line:#d9e0ea;
+  --brand:#1d4f91; --brand-ink:#ffffff; --brand-soft:#e4edf8;
+  --ok:#17703f; --ok-soft:#e1f4e8; --bad:#a82f26; --bad-soft:#fbe6e3; --skip:#7a5a00; --skip-soft:#fbf0d2;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151d; --surface:#1a212c; --ink:#e8edf4; --muted:#9aa6b8; --line:#2c3646;
+    --brand:#7fb0ee; --brand-ink:#0d1a2b; --brand-soft:#203248;
+    --ok:#6fd49a; --ok-soft:#173526; --bad:#ff9a90; --bad-soft:#3d1f1c; --skip:#f0cf72; --skip-soft:#38300f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 120px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:28px 16px;text-align:center}
+header.top h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;letter-spacing:.2px}
+header.top p{margin:6px 0 0;opacity:.85;font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:20px}
+.hidden{display:none!important}
+label.field{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--bad);margin:8px 0 0;min-height:1.4em;font-size:.92rem}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:hover{filter:brightness(1.08)}
+.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem;margin-top:20px}
+.who strong{color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px;border-left-width:6px}
+.q h2{margin:0 0 4px;font-size:.95rem;color:var(--muted);font-weight:600;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.q .text{margin:0 0 14px;font-size:1.05rem;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--brand)}
+.opt input{margin-top:5px;accent-color:var(--brand)}
+.opt .k{font-weight:700;min-width:1.3em}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.locked .opt{cursor:default}
+.locked .opt:hover{border-color:var(--line)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt .tag{margin-left:auto;font-size:.85rem;font-weight:700;white-space:nowrap;padding-left:8px}
+.opt.correct .tag{color:var(--ok)} .opt.wrong .tag{color:var(--bad)}
+.q.r-ok{border-left-color:var(--ok)} .q.r-bad{border-left-color:var(--bad)} .q.r-skip{border-left-color:var(--skip)}
+.badge{font-size:.85rem;font-weight:700;padding:2px 10px;border-radius:99px}
+.r-ok .badge{background:var(--ok-soft);color:var(--ok)}
+.r-bad .badge{background:var(--bad-soft);color:var(--bad)}
+.r-skip .badge{background:var(--skip-soft);color:var(--skip)}
+.explain{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.explain .ans{margin:0 0 8px;font-weight:700}
+.explain p{margin:0 0 8px}
+.explain ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+.explain li{margin-bottom:6px}
+.domain{font-size:.85rem;color:var(--muted);margin-top:8px}
+.result{border-width:2px;border-color:var(--brand)}
+.result h2{margin:0 0 12px;font-size:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px}
+.dock .in{max-width:820px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dock .prog{color:var(--muted);font-size:.95rem}
+.note{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="examTitle">ECBA Test 6.6</h1>
+  <p id="examSub"></p>
+</header>
+
+<main class="wrap">
+  <section id="start" class="card">
+    <label class="field" for="name">Nhập họ và tên của bạn để bắt đầu làm bài</label>
+    <input id="name" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" maxlength="80">
+    <p class="err" id="nameErr" role="alert"></p>
+    <button id="startBtn" type="button">Bắt đầu làm bài</button>
+    <p class="note">Bài gồm <span id="total1"></span> câu trắc nghiệm. Bạn có thể nộp bài bất cứ lúc nào; câu chưa trả lời sẽ tính là sai.</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="who"><span>Thí sinh: <strong id="who"></strong></span><span id="whoNote"></span></div>
+    <div id="result" class="card result hidden" tabindex="-1"></div>
+    <form id="form" onsubmit="return false"><div id="list"></div></form>
+  </section>
+</main>
+
+<div class="dock hidden" id="dock">
+  <div class="in">
+    <span class="prog" id="prog"></span>
+    <button id="submitBtn" type="button">Nộp bài</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"q": "A business analyst is using data mining to analyze a large dataset for a retail chain. Which of the following is NOT a typical goal she would be aiming for?", "opts": ["Making an immediate decision", "Predicting future trends", "Discovering patterns and correlations in large data sets", "Identifying clusters of model cases"], "key": "A", "expl": "Data mining is typically used for discovering patterns and correlations in large data sets, predicting future trends, and identifying clusters. However, it's not typically used for making an immediate decision as the process of data mining and analysis usually takes some time.BABOK v3 Chapter 10.14", "dom": "Business Analysis and the BA Professional"}, {"q": "You are working as a business analyst in a software development company. The company is developing a new software application and you are responsible for analyzing the requirements. During the requirements analysis, you noticed that some requirements are dependent on each other. Which of the following dependencies could potentially shift the priority order of requirements?", "opts": ["Dependencies related to relationships between requirements where one requirement cannot be fulfilled unless the other is fulfilled.", "Dependencies on the initial cost estimates.", "Dependencies on the number of requirements.", "Dependencies on stakeholders' personal preferences."], "key": "A", "expl": "Dependencies related to relationships between requirements where one requirement cannot be fulfilled unless the other is fulfilled, can potentially shift the priority order of requirements. This is because the requirement that is dependent on another requirement cannot be implemented until the requirement it depends on is implemented. Therefore, the dependent requirement will have a lower priority than the requirement it depends on.Option 2: Although the initial cost estimates can influence the priority order of requirements, they do not create a dependency between requirements. Therefore, this option is incorrect.Option 3: Stakeholders' personal preferences can influence the priority order of requirements, but they do not create a dependency between requirements. Therefore, this option is incorrect.Option 4: The number of requirements does not create a dependency between requirements. Therefore, this option is incorrect.", "dom": "Requirements Analysis and Design Definition"}, {"q": "A company is undertaking a new project and they are trying to prioritize their next steps. What should be the primary purpose of conducting a risk analysis in this scenario?", "opts": ["To identify, assess, and prioritize risks to minimize their potential negative effects", "To calculate the profit and loss of the company", "To identify the highest‑ranking personnel in the organization", "To design the user interface of a new system"], "key": "A", "expl": "Risk analysis and management involve identifying, assessing, and prioritizing risks, and developing strategies to manage risks to minimize their potential negative effects on the project or business operations. It's not primarily used for designing user interfaces, identifying organizational hierarchy, or calculating profit and loss.BABOK v3 Chapter 10.38", "dom": "Business Analysis and the BA Professional"}, {"q": "You are a Business Analyst working on a project to develop a new software system. The stakeholder has provided you with a list of requirements. As part of the 'Analyze Potential Value and Recommend Solution' task, what tool would you use to assist in verifying these requirements?", "opts": ["Project Management Tools", "Requirements Life Cycle Management Tools", "Communication Tools", "Stakeholder Management Tools"], "key": "B", "expl": "Requirements Life Cycle Management Tools are specifically mentioned in BABOK v3 as a tool that can assist in verifying requirements. These tools can help to manage the flow of requirements through their life cycle and ensure that all requirements are accurately captured, assessed and approved.Option 1: Communication Tools are important in Business Analysis, but they are not specifically mentioned in BABOK v3 as tools that can assist in verifying requirements.Option 2: Stakeholder Management Tools can help manage stakeholder communication and engagement, but they do not assist in the verification of requirements.Option 3: Project Management Tools are used to manage the project activities, but they do not assist in verifying the requirements.", "dom": "Techniques"}, {"q": "As a Business Analyst, Linda is working on a new project that involves multiple design options. In order to determine the best tradeoffs, what should Linda focus on?", "opts": ["Disregarding cost‑to‑benefit ratios.", "Ignoring the dependencies between requirements.", "Understanding the cost to implement each solution component.", "Overlooking allocated resources."], "key": "C", "expl": "The correct answer is Option 4. In order to determine the best tradeoffs, Linda should focus on understanding the cost to implement each solution component. This will allow her to make informed decisions about which design options will provide the most value for the project. By analyzing the costtobenefit ratios, she can identify which solutions are most costeffective and beneficial for the project.Option 1: Option 1 is incorrect. Ignoring the dependencies between requirements could lead to issues in the project, as dependencies can impact the feasibility and effectiveness of design options.Option 2: Option 2 is incorrect. Disregarding costtobenefit ratios would not help Linda make informed decisions about the best tradeoffs for the project.Option 3: Option 3 is incorrect. Overlooking allocated resources would not provide Linda with a comprehensive understanding of the project's constraints and opportunities.", "dom": "Requirements Analysis and Design Definition"}, {"q": "Your company is considering two design options for a new product. Design A is less expensive but has a lower potential market share, while Design B is more expensive but has a higher potential market share. How would you define the 'opportunity cost' of choosing Design A?", "opts": ["It is the negative value associated with Design A, including the cost to acquire Design A.", "It is the estimated monetary value of implementing Design A.", "It is the total expected benefit of all the requirements Design A addresses.", "It is equal to the value of the best alternative not selected, in this case, the potential profits from Design B."], "key": "D", "expl": "The 'opportunity cost' of a choice is the value of the best alternative not selected. In this scenario, if Design A is chosen, the opportunity cost is the potential profits that could have been made from Design B. This concept is critical in decision making, where the benefits and costs of different options need to be weighed against each other.Option 1: This answer confuses 'opportunity cost' with the actual cost of implementation. The opportunity cost is not about the expenses associated with the chosen option, but about the potential benefits of the unchosen option.Option 2: This answer confuses 'opportunity cost' with the potential negative outcomes of the chosen option. While these factors are important to consider, they do not represent the opportunity cost.Option 3: This answer confuses 'opportunity cost' with the benefits of the chosen option. The opportunity cost is about the benefits of the unchosen option.", "dom": "Business analysis key concepts"}, {"q": "As a business analyst at TechCorp, you are working on a new software development project. The team has decided to use prototyping as a part of the requirements elicitation and validation process. Which of the following is not typically considered a direct benefit of this approach?", "opts": ["It provides a tangible representation of requirements for stakeholders.", "It allows users to interact with a working model of the product.", "It ensures that the final product will meet all user requirements without any need for changes or revisions.", "It reduces the risk of misunderstandings between stakeholders and the development team."], "key": "C", "expl": "Prototyping is a valuable tool in business analysis as it helps to visualize requirements, provides a working model for users, and reduces the risk of misunderstandings. However, while it can help to identify and address potential issues early in the development process, it does not guarantee that the final product will meet all user requirements without any need for changes or revisions. There are always chances of new requirements emerging or existing ones changing as the project progresses and as users interact more with the system. Therefore, option 4 is not a typical benefit of prototyping.Option 1: This option is incorrect because providing a tangible representation of requirements for stakeholders is actually one of the key benefits of prototyping.Option 2: This option is incorrect because one of the advantages of prototyping is that it allows users to interact with a working model of the product, thus facilitating better understanding and feedback.Option 3: This option is incorrect because reducing the risk of misunderstandings between stakeholders and the development team is indeed a significant benefit of the prototyping process.", "dom": "Techniques"}, {"q": "You are a business analyst working on a project to implement a new software system. The project is facing resistance from a department that will be significantly affected by the change. According to the BACCM, which core concept would help you identify and understand this department's relationship to the change?", "opts": ["Change", "Solution", "Stakeholder", "Need"], "key": "C", "expl": "The correct answer is Stakeholder. The Stakeholder core concept in the BACCM represents a group or individual with a relationship to the change, the need, or the solution. In this scenario, the department resisting the change is a stakeholder because they have a relationship to the change being implemented.Option 1: Change is a core concept in the BACCM, but it is not the best answer to this question. Change refers to the act of transformation in response to a need. In this scenario, the question is asking about the department's relationship to the change, not the change itself.Option 2: Need is a core concept in the BACCM, but it is not the correct answer to this question. Need refers to a problem or opportunity to be addressed. In this scenario, the question is asking about the department's relationship to the change, not the need for the change.Option 3: Solution is a core concept in the BACCM, but it is not the correct answer to this question. Solution refers to a specific way of satisfying one or more needs in a context. In this scenario, the question is asking about the department's relationship to the change, not the solution.", "dom": "Business analysis key concepts"}, {"q": "Who is accountable for the solution scope and can provide insight when assessing a change?", "opts": ["The Project Manager", "The Tester", "The End User", "The Sponsor"], "key": "D", "expl": "As mentioned in the \"5.4.7 Stakeholders\" section, the Sponsor is accountable for the solution scope and can provide insight to be utilized when assessing change. While other stakeholders such as the Project Manager, Tester, and End User have roles in the process, they do not hold the same level of accountability and specific role in providing insight for assessing change.BABOK v3 Chapter 5.4.7", "dom": "Solution"}, {"q": "What is not a benefit of using functional decomposition in business analysis?", "opts": ["Defining the company's business strategy", "Reducing complexity", "Making it easier to assign responsibility for specific functions", "Identifying redundant functions"], "key": "A", "expl": "Functional decomposition in business analysis is a method used to break down complex functions into simpler, more manageable parts. It helps reduce complexity, make it easier to assign responsibility for specific functions, and identify redundant functions. However, it does not directly contribute to defining the company's business strategy.BABOK v3 Chapter 10.22", "dom": "Understanding Business Analysis"}, {"q": "You are a business analyst working on a project to develop a new software application. During the 'Define Design Options' process, what is the primary goal you and your team should focus on?", "opts": ["Identifying potential risks in the project.", "Allocating requirements across solution components.", "Transitioning to the future state of the project.", "Prioritizing the requirements for the software application."], "key": "B", "expl": "The primary goal of the 'Define Design Options' process is to allocate requirements across solution components. This means that the business analyst and the team need to determine how the requirements of the software application will be met by the different components of the solution. This is essential to ensure that all requirements are properly addressed and that the solution effectively meets the needs of the business.Option 1: Identifying potential risks in the project is an important part of project management, but it is not the primary goal of the 'Define Design Options' process.Option 2: While prioritizing requirements is an important part of the business analysis process, it is not the primary focus of the 'Define Design Options' process.Option 4: Transitioning to the future state is a goal of the overall project, but it is not the primary focus of the 'Define Design Options' process.", "dom": "Requirements Analysis and Design Definition"}, {"q": "Which techniques are used for performing reviews?", "opts": ["Mind mapping, decision analysis, interviews", "Inspection, formal walkthrough, desk check", "Brainstorming, functional decomposition, lessons learned", "SWOT analysis, workshop, cost analysis"], "key": "B", "expl": "The techniques used for performing reviews include \"Inspection,\" \"Formal Walkthrough,\" and \"Desk Check.\" These techniques involve detailed examination, systematic review, and verification of work products to ensure quality and accuracy.", "dom": "Techniques"}, {"q": "What is the purpose of repositories with accepted taxonomies in maintaining requirements?", "opts": ["They are used to conduct impact analysis.", "They help in establishing and maintaining links between maintained requirements and facilitate requirements and designs traceability.", "They are used to approve the requirements for maintenance.", "They are used to identify business rules that may be similar across the enterprise."], "key": "B", "expl": "According to BABOK® v3 repositories with accepted taxonomies assist in establishing and maintaining links between maintained requirements, and facilitate requirements and design traceability. They are not specifically mentioned as tools for conducting impact analysis, approving requirements for maintenance, or identifying similar business rules across the enterprise.BABOK v3 Chapter 5.2.4", "dom": "Requirements Life Cycle Management"}, {"q": "During a software development project, the team decided not to include a particular requirement in the current release due to time constraints. However, they decided to maintain this requirement. What could be the main reason for this decision?", "opts": ["The requirement can be used to assess the performance of the project team.", "The requirement may become an organizational process asset in the future.", "The requirement can be used to elicit new requirements.", "The requirement can be referenced to confirm compliance to standards."], "key": "B", "expl": "The main reason for maintaining a requirement that wasn't included in the current release is that it may become an organizational process asset in the future. This means that the requirement could be used in future projects or could be used to improve the organization's processes. The requirement could provide valuable insights and could be a valuable resource for the organization.Option 1: Assessing the performance of the project team is not the main reason for maintaining a requirement that wasn't included in the current release. While the requirement could provide some insights into the team's performance, this is not the primary reason for maintaining it.Option 2: Referencing the requirement to confirm compliance to standards is not the main reason for maintaining a requirement that wasn't included in the current release. While the requirement could be used for this purpose, it is not the primary reason for maintaining it.Option 4: Using the requirement to elicit new requirements is not the main reason for maintaining a requirement that wasn't included in the current release. While the requirement could be used for this purpose, it is not the primary reason for maintaining it.", "dom": "Requirements Life Cycle Management"}, {"q": "As a business analyst, you have just completed a stakeholder engagement session. The stakeholders were introduced to a new software system that the company is considering implementing. What would be the most positive outcome of this session?", "opts": ["Stakeholders show a willingness to engage in further analysis activities, and express an interest in interacting with the business analyst when necessary.", "Stakeholders show disinterest in the new software system and do not wish to interact with the business analyst.", "Stakeholders express general indifference towards the new software system and do not wish to engage in any further analysis activities.", "Stakeholders express resistance to the new software system and do not wish to engage in any further analysis activities."], "key": "A", "expl": "The most positive outcome of a stakeholder engagement session is when stakeholders show a willingness to engage in further analysis activities and express an interest in interacting with the business analyst when necessary. This shows that they are open to the potential changes and are willing to contribute to the decisionmaking process. This is crucial to the success of any business analysis activity as stakeholder engagement is a key aspect of requirements analysis and design definition.Option 1: Resistance from stakeholders to the new software system and a refusal to engage in further analysis activities is a negative outcome. This suggests that the stakeholders are not open to change and are not willing to contribute to the decisionmaking process.Option 3: Disinterest from stakeholders in the new software system and a refusal to interact with the business analyst is a negative outcome. This suggests that the stakeholders do not see the value in the proposed change and are not willing to contribute to the decisionmaking process.Option 4: General indifference from stakeholders towards the new software system and a refusal to engage in any further analysis activities is a negative outcome. This suggests that the stakeholders do not see the value in the proposed change and are not willing to contribute to the decisionmaking process.", "dom": "Elicitation and Collaboration"}];
+const LETTERS = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+let submitted = false;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+$("total1").textContent = QUESTIONS.length;
+$("examSub").textContent = QUESTIONS.length + " câu hỏi trắc nghiệm";
+
+/* ---------- Bắt đầu ---------- */
+function start(){
+  const name = $("name").value.trim();
+  if (!name){ $("nameErr").textContent = "Vui lòng nhập họ và tên trước khi làm bài."; $("name").focus(); return; }
+  $("nameErr").textContent = "";
+  $("who").textContent = name;
+  $("start").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("dock").classList.remove("hidden");
+  build();
+  updateProgress();
+  window.scrollTo(0,0);
+}
+$("startBtn").addEventListener("click", start);
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+
+/* ---------- Dựng câu hỏi ---------- */
+function build(){
+  const list = $("list");
+  list.textContent = "";
+  QUESTIONS.forEach((q, i) => {
+    const box = el("article", "q"); box.id = "q" + i;
+    const h = el("h2"); h.append(el("span", null, "Câu " + (i+1) + "/" + QUESTIONS.length));
+    box.append(h, el("p", "text", q.q));
+    const opts = el("div", "opts");
+    opts.setAttribute("role", "radiogroup");
+    q.opts.forEach((t, k) => {
+      const lab = el("label", "opt");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "q" + i; inp.value = LETTERS[k];
+      inp.addEventListener("change", updateProgress);
+      lab.append(inp, el("span", "k", LETTERS[k] + "."), el("span", null, t));
+      opts.append(lab);
+    });
+    box.append(opts);
+    list.append(box);
+  });
+}
+
+function answerOf(i){
+  const c = document.querySelector('input[name="q' + i + '"]:checked');
+  return c ? c.value : null;
+}
+function updateProgress(){
+  if (submitted) return;
+  let n = 0;
+  QUESTIONS.forEach((_, i) => { if (answerOf(i)) n++; });
+  $("prog").textContent = "Đã trả lời " + n + "/" + QUESTIONS.length;
+}
+
+/* ---------- Giải thích: tách phần chính và phần "Option N:" ---------- */
+function splitExplain(txt){
+  const parts = txt.split(/\s*Option \d+:\s*/);
+  return { main: parts[0].trim(), extra: parts.slice(1).map(s => s.trim()).filter(Boolean) };
+}
+
+/* ---------- Nộp bài ---------- */
+function submit(){
+  if (submitted) return;
+  submitted = true;
+  let right = 0, wrong = 0, skipped = 0;
+
+  QUESTIONS.forEach((q, i) => {
+    const box = $("q" + i);
+    const picked = answerOf(i);
+    const keyIdx = LETTERS.indexOf(q.key);
+    box.classList.add("locked");
+
+    let state;
+    if (!picked){ state = "skip"; skipped++; }
+    else if (picked === q.key){ state = "ok"; right++; }
+    else { state = "bad"; wrong++; }
+    box.classList.add("r-" + state);
+
+    box.querySelector("h2").append(el("span", "badge",
+      state === "ok" ? "✓ Đúng" : state === "bad" ? "✗ Sai" : "Chưa trả lời"));
+
+    box.querySelectorAll(".opt").forEach((lab, k) => {
+      const inp = lab.querySelector("input");
+      inp.disabled = true;
+      if (k === keyIdx){ lab.classList.add("correct"); lab.append(el("span", "tag", "✓ Đáp án đúng")); }
+      else if (LETTERS[k] === picked){ lab.classList.add("wrong"); lab.append(el("span", "tag", "✗ Bạn chọn")); }
+    });
+
+    const ex = el("div", "explain");
+    ex.append(el("p", "ans", "Đáp án đúng: " + q.key + ". " + q.opts[keyIdx]));
+    const s = splitExplain(q.expl);
+    if (s.main) ex.append(el("p", null, s.main));
+    if (s.extra.length){
+      const ul = el("ul");
+      s.extra.forEach(t => ul.append(el("li", null, t)));
+      ex.append(ul);
+    }
+    if (q.dom) ex.append(el("div", "domain", "Lĩnh vực: " + q.dom));
+    box.append(ex);
+  });
+
+  const total = QUESTIONS.length;
+  const pct = right / total * 100;
+  const pctTxt = (Math.round(pct * 10) / 10).toString().replace(".", ",") + "%";
+  const res = $("result");
+  res.textContent = "";
+  res.append(el("h2", null, "Kết quả của " + $("who").textContent));
+  const stats = el("div", "stats");
+  [[right + "/" + total, "Số câu đúng"], [pctTxt, "Tỷ lệ câu đúng"], [String(wrong), "Câu sai"], [String(skipped), "Chưa trả lời"]]
+    .forEach(([b, s]) => { const d = el("div", "stat"); d.append(el("b", null, b), el("span", null, s)); stats.append(d); });
+  const bar = el("div", "bar"); const fill = document.createElement("i"); fill.style.width = pct + "%"; bar.append(fill);
+  res.append(stats, bar);
+  const again = el("button", "ghost", "Làm lại bài thi"); again.type = "button"; again.style.marginTop = "16px";
+  again.addEventListener("click", () => location.reload());
+  res.append(again);
+  res.classList.remove("hidden");
+
+  $("whoNote").textContent = "Đã nộp bài";
+  $("prog").textContent = "Đúng " + right + "/" + total + " (" + pctTxt + ")";
+  $("submitBtn").textContent = "Lên đầu trang";
+  $("submitBtn").onclick = () => window.scrollTo(0,0);
+  window.scrollTo(0,0);
+  res.focus({preventScroll:true});
+}
+$("submitBtn").addEventListener("click", submit);
+</script>
+</body>
+</html>
